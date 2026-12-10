@@ -218,6 +218,11 @@ const computeTranslation = (box: SvgBox, boxes: Record<string, SvgBox>, canvas: 
 
 function PositionedSvgElement({ localBoxes, resolvedBoxes, canvas, children, constraints, id, onMeasure }: PositionedSvgElementProps) {
   const contentRef = useRef<SVGGElement | null>(null);
+  const localBoxesRef = useRef(localBoxes);
+  const resolvedBoxesRef = useRef(resolvedBoxes);
+  localBoxesRef.current = localBoxes;
+  resolvedBoxesRef.current = resolvedBoxes;
+
   const selfLocalBox = localBoxes[id];
   const dependentTargets = useMemo(() => collectConstraintTargets(constraints), [constraints]);
 
@@ -247,7 +252,10 @@ function PositionedSvgElement({ localBoxes, resolvedBoxes, canvas, children, con
       height: normalizedBox.height,
     };
 
-    if (!areBoxesEqual(localBoxes[id], normalizedBox) || !areBoxesEqual(resolvedBoxes[id], resolvedBox)) {
+    if (
+      !areBoxesEqual(localBoxesRef.current[id], normalizedBox) ||
+      !areBoxesEqual(resolvedBoxesRef.current[id], resolvedBox)
+    ) {
       onMeasure(id, normalizedBox, resolvedBox);
     }
   }, [children, id, localBoxes, onMeasure, resolvedBoxes, translateX, translateY]);

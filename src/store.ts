@@ -1,9 +1,8 @@
-import { configureStore, createListenerMiddleware, type UnknownAction } from '@reduxjs/toolkit';
-import undoable, { ActionCreators as UndoActionCreators, ActionTypes, excludeAction } from 'redux-undo';
-import { markAutosaveDirty } from './features/autosaveScheduler';
+import { configureStore } from '@reduxjs/toolkit';
+import undoable, { ActionCreators as UndoActionCreators, excludeAction } from 'redux-undo';
 import generatorReducer, { setCurrentStation } from './features/generatorSlice';
-import { createGeneratorUndoGroupBy, isGeneratorMutationAction } from './features/generatorUndoConfig';
-import { clearSavedExempt } from './features/leaveGuard';
+import preferencesReducer from './features/preferencesSlice';
+import { createGeneratorUndoGroupBy } from './features/generatorUndoConfig';
 
 const undoableGeneratorReducer = undoable(generatorReducer, {
   limit: 50,
@@ -12,36 +11,13 @@ const undoableGeneratorReducer = undoable(generatorReducer, {
   syncFilter: true,
 });
 
-const autosaveListener = createListenerMiddleware();
-
-autosaveListener.startListening({
-  predicate: (action) => isGeneratorMutationAction(action),
-  effect: () => {
-    markAutosaveDirty();
-  },
-});
-
-const clearsSaveExempt = (action: UnknownAction) =>
-  isGeneratorMutationAction(action) ||
-  action.type === ActionTypes.UNDO ||
-  action.type === ActionTypes.REDO ||
-  action.type === ActionTypes.CLEAR_HISTORY;
-
-const leaveGuardListener = createListenerMiddleware();
-
-leaveGuardListener.startListening({
-  predicate: clearsSaveExempt,
-  effect: () => {
-    clearSavedExempt();
-  },
-});
-
 export const store = configureStore({
   reducer: {
     generator: undoableGeneratorReducer,
+    preferences: preferencesReducer,
   },
   middleware: (getDefaultMiddleware) =>
-    getDefaultMiddleware().concat(autosaveListener.middleware, leaveGuardListener.middleware),
+    getDefaultMiddleware(),
 });
 
 export type RootState = ReturnType<typeof store.getState>;

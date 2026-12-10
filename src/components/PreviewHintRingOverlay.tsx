@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { Popover, PopoverContent } from '@carbon/react';
 
 import type { SvgBox } from './svgPositioning';
 
@@ -12,7 +13,7 @@ type PreviewHintRingOverlayProps = Readonly<{
   children: ReactNode;
 }>;
 
-/** 预览用 HTML 提示圆环：不参与 SVG 序列化（下载 / 放大预览仅含 svg）。 */
+/** 预览用 HTML 提示圆环：Carbon Popover 负责浮窗定位、关闭与键盘交互。 */
 export function PreviewHintRingOverlay({
   viewWidth,
   viewHeight,
@@ -22,6 +23,7 @@ export function PreviewHintRingOverlay({
 }: PreviewHintRingOverlayProps) {
   const [tooltipVisible, setTooltipVisible] = useState(false);
   const hideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const contentId = `${useId().replace(/:/g, '')}-line-id-attribution`;
 
   const clearHideTimer = useCallback(() => {
     if (hideTimerRef.current !== null) {
@@ -45,6 +47,21 @@ export function PreviewHintRingOverlay({
 
   useEffect(() => () => clearHideTimer(), [clearHideTimer]);
 
+  useEffect(() => {
+    if (!tooltipVisible) {
+      return;
+    }
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setTooltipVisible(false);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [tooltipVisible]);
+
   const leftPct = (box.x / viewWidth) * 100;
   const topPct = (box.y / viewHeight) * 100;
   const widthPct = (box.width / viewWidth) * 100;
@@ -60,27 +77,46 @@ export function PreviewHintRingOverlay({
           width: `${widthPct}%`,
           height: `${heightPct}%`,
         }}
+        onMouseEnter={showTooltip}
+        onMouseLeave={scheduleHideTooltip}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape') {
+            setTooltipVisible(false);
+          }
+        }}
       >
-        <div
-          className="line-id-attribution-hit"
+        <Popover
+          align="bottom"
+          autoAlign
+          open={tooltipVisible}
+          onRequestClose={() => setTooltipVisible(false)}
           onMouseEnter={showTooltip}
           onMouseLeave={scheduleHideTooltip}
         >
-          <span className="line-id-attribution-dot" aria-hidden />
-        </div>
+          <button
+            type="button"
+            className="line-id-attribution-hit"
+            aria-label={ariaLabel}
+            aria-expanded={tooltipVisible}
+            aria-controls={contentId}
+            onClick={() => setTooltipVisible(true)}
+            onFocus={showTooltip}
+            onBlur={scheduleHideTooltip}
+          >
+            <span className="line-id-attribution-dot" aria-hidden />
+          </button>
+          <PopoverContent
+            id={contentId}
+            className="cds--type-body-compact-01"
+            onMouseEnter={showTooltip}
+            onMouseLeave={scheduleHideTooltip}
+            onFocus={showTooltip}
+            onBlur={scheduleHideTooltip}
+          >
+            {children}
+          </PopoverContent>
+        </Popover>
       </div>
-      <section
-        className={`line-id-attribution-tooltip${tooltipVisible ? ' is-visible' : ''}`}
-        style={{
-          left: `${leftPct}%`,
-          top: `calc(${topPct + heightPct}% - 6px)`,
-        }}
-        onMouseEnter={showTooltip}
-        onMouseLeave={scheduleHideTooltip}
-        aria-label={ariaLabel}
-      >
-        {children}
-      </section>
     </div>
   );
 }

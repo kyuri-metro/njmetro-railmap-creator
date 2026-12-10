@@ -16,7 +16,6 @@ import {
 } from '../directionBadgeLayout';
 import type { GeneratorState } from '../features/generatorSlice';
 import { sansLatinFontStack, sansZhFontStack } from '../fontStacks';
-import { getLineIdBadgeWidth } from '../lineIdBadgeMetrics';
 import { getBadgeCanvasSizes } from '../trainTypeLayout';
 import {
   formatThroughRunningNotice,
@@ -25,7 +24,6 @@ import {
 } from '../throughRunning';
 import { routeBadgeThroughRunning } from '../routeBadgeLayout';
 import { LineIdBadge } from './LineIdBadge';
-import { LineIdBlockAttributionOverlay } from './LineIdBlockAttributionOverlay';
 import { useSvgPositioner } from './svgPositioning';
 
 type DirectionBadgeProps = {
@@ -212,7 +210,7 @@ const resolveNextIndex = (currentIndex: number, direction: 'l' | 'r'): number =>
 export function DirectionBadge({ data }: DirectionBadgeProps) {
   const { stnList, currentStnId, direction, idColor, idTextColor, lineId, trainType, throughRunning } = data;
   const { direction: canvasWidth, height: canvasHeight } = getBadgeCanvasSizes(trainType);
-  const { anchor, resolvedBoxes } = useSvgPositioner(canvasWidth, canvasHeight);
+  const { anchor } = useSvgPositioner(canvasWidth, canvasHeight);
 
   const isRightward = direction === 'r';
 
@@ -231,11 +229,6 @@ export function DirectionBadge({ data }: DirectionBadgeProps) {
     toStation = resolveSegmentTerminusStation(segmentIndex, direction, throughRunning, stnList) ?? toStation;
   }
 
-  const lineBadgeBox = resolvedBoxes['line-badge'];
-  const lineIdBadgeSupported = getLineIdBadgeWidth(displayLineId, directionBadgeLineBadge.height) !== null;
-  const showLineIdAttribution =
-    lineIdBadgeSupported && lineBadgeBox !== undefined && lineBadgeBox.width > 0.5;
-
   const throughNotice =
     throughRunning !== null
       ? formatThroughRunningNotice(throughRunning, stnList, currentStnId, direction, {
@@ -245,16 +238,7 @@ export function DirectionBadge({ data }: DirectionBadgeProps) {
   const noticeAnchorEnd = direction === 'r';
 
   const wrapPreview = (svg: ReactElement) => (
-    <div className="direction-badge-preview-wrap">
-      {svg}
-      {showLineIdAttribution ? (
-        <LineIdBlockAttributionOverlay
-          viewWidth={canvasWidth}
-          viewHeight={canvasHeight}
-          box={lineBadgeBox}
-        />
-      ) : null}
-    </div>
+    <div className="direction-badge-preview-wrap">{svg}</div>
   );
 
   const safeToStation = toStation ?? { chName: '不存在或未定义', enName: 'Bucunzai Huo Weidingyi' };

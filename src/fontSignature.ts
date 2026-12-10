@@ -50,6 +50,11 @@ const matchesSignature = (fontFamily: DetectableFontFamily, widths: readonly num
 const detectFontsInDocument = async (targetDocument: Document): Promise<FontDetectionResult[]> => {
   await targetDocument.fonts.ready;
 
+  const forceMissing = shouldForceMissingFonts();
+
+  if (forceMissing) {
+    console.info('[font-signature] debug-missing-fonts=1: all target fonts are forced to be treated as missing.');
+  }
   const results = (Object.entries(targetFontSignatures) as [DetectableFontFamily, readonly number[]][]).map(([fontFamily, expectedWidths]) => {
     const widths = measureSignature(targetDocument, fontFamily);
 
@@ -57,13 +62,21 @@ const detectFontsInDocument = async (targetDocument: Document): Promise<FontDete
       fontFamily,
       widths,
       expectedWidths,
-      detected: widths ? matchesSignature(fontFamily, widths) : false,
+      detected: forceMissing ? false : widths ? matchesSignature(fontFamily, widths) : false,
     };
   });
 
   results.forEach(logFontDetection);
 
   return results;
+};
+
+const shouldForceMissingFonts = () => {
+  if (!import.meta.env.DEV || typeof window === 'undefined') {
+    return false;
+  }
+
+  return new URLSearchParams(window.location.search).get('debug-missing-fonts') === '1';
 };
 
 export const detectTargetFonts = async (): Promise<FontDetectionResult[]> => {

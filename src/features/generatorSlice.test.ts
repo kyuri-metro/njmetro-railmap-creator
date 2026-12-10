@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import generatorReducer, {
   deleteStation,
   getDefaultGeneratorState,
@@ -23,19 +23,6 @@ import generatorReducer, {
   type StationItem,
 } from './generatorSlice';
 
-vi.mock('../autosaveStorage', async () => {
-  const actual = await vi.importActual<typeof import('../autosaveStorage')>('../autosaveStorage');
-  return {
-    ...actual,
-    readAutosaveSettings: vi.fn(() => ({
-      intervalSeconds: 300,
-      maxEntries: 10,
-      autoFillNjmetroLineColor: true,
-    })),
-  };
-});
-
-import { readAutosaveSettings } from '../autosaveStorage';
 import { getBadgeCanvasSizes } from '../trainTypeLayout';
 
 const station = (partial: Partial<StationItem> & Pick<StationItem, 'id' | 'chName'>): StationItem => ({
@@ -50,11 +37,6 @@ describe('generatorSlice', () => {
 
   beforeEach(() => {
     state = getDefaultGeneratorState();
-    vi.mocked(readAutosaveSettings).mockReturnValue({
-      intervalSeconds: 300,
-      maxEntries: 10,
-      autoFillNjmetroLineColor: true,
-    });
   });
 
   it('getEmptyGeneratorState clears stations but keeps line defaults', () => {
@@ -96,20 +78,7 @@ describe('generatorSlice', () => {
     );
   });
 
-  it('auto-fills palette colors when setLineId and autoFill is on', () => {
-    state = generatorReducer(state, setLineId('1'));
-    expect(state.lineId).toBe('1');
-    expect(state.idColor).toMatch(/^#[0-9a-f]{6}$/i);
-    expect(state.idTextColor).toMatch(/^#[0-9a-f]{6}$/i);
-  });
-
-  it('skips palette auto-fill when setting is disabled', () => {
-    vi.mocked(readAutosaveSettings).mockReturnValue({
-      intervalSeconds: 300,
-      maxEntries: 10,
-      autoFillNjmetroLineColor: false,
-    });
-
+  it('setLineId only updates the line id', () => {
     const beforeColor = state.idColor;
     const beforeText = state.idTextColor;
     state = generatorReducer(state, setLineId('1'));

@@ -8,7 +8,7 @@ import {
 
 const HEX6 = /^#[0-9a-fA-F]{6}$/;
 
-/** Match @umamichi-ui/common-css 0.20.0 theme chroma scale. */
+/** Match 旧站点主题色度尺度（common-css 0.20.0）。 */
 const THEME_CHROMA_SCALE = 0.75;
 
 type ApcachColor = ReturnType<typeof apcach>;

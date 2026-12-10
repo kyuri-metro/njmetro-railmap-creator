@@ -1,0 +1,39 @@
+// Carbon 版 App 的样式入口。
+// 首版使用 Carbon 全量样式（约 1.32MB），不做按组件拆分。
+// - $css--reset / $css--default-type / $css--font-face / $css--body 关闭：
+//   避免覆盖站点既有排版与本地字体加载（Carbon 组件字体仍是字面量 IBM Plex）。
+// 详见 docs/vibe-outputs/carbon-app-logical-spec.md §8.8（路线 1：接受 IBM Plex）。
+@use '@carbon/styles/scss/spacing' as spacing;
+
+@use '@carbon/react' with (
+  $css--reset: false,
+  $css--default-type: false,
+  $css--font-face: false,
+  $css--body: false,
+  // 输出 --cds-<type-token>-font-size/line-height/...，供 carbon-app.css
+  // 使用 Carbon 的字号、行高、字重、字距，而不是自定义数值。
+  $css--emit-type-custom-props: true
+);
+
+@use '@carbon/type/scss/classes' as typeclasses;
+
+@include typeclasses.type-classes;
+
+// Carbon 的 spacing 目前只在预编译 css 中提供 --cds-spacing-*；
+// 这里从 Carbon spacing token 生成同名变量，保证 carbon-app.css 的
+// gap/padding/margin 全部来自 Carbon 的 8px 间距体系。
+:root {
+  --cds-spacing-01: #{spacing.$spacing-01};
+  --cds-spacing-02: #{spacing.$spacing-02};
+  --cds-spacing-03: #{spacing.$spacing-03};
+  --cds-spacing-04: #{spacing.$spacing-04};
+  --cds-spacing-05: #{spacing.$spacing-05};
+  --cds-spacing-06: #{spacing.$spacing-06};
+  --cds-spacing-07: #{spacing.$spacing-07};
+  --cds-spacing-08: #{spacing.$spacing-08};
+  --cds-spacing-09: #{spacing.$spacing-09};
+  --cds-spacing-10: #{spacing.$spacing-10};
+  --cds-spacing-11: #{spacing.$spacing-11};
+  --cds-spacing-12: #{spacing.$spacing-12};
+  --cds-spacing-13: #{spacing.$spacing-13};
+}

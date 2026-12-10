@@ -67,7 +67,7 @@ describe('createGeneratorUndoGroupBy', () => {
   });
 
   it('does not merge different stations or fields', () => {
-    let now = 0;
+    const now = 0;
     const groupBy = createGeneratorUndoGroupBy({ now: () => now, windowMs: 800 });
 
     const a = groupBy(patchStationName({ id: 's1', field: 'chName', value: '甲' }));

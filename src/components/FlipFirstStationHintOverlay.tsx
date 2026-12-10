@@ -26,7 +26,7 @@ export function FlipFirstStationHintOverlay({
       box={box}
       ariaLabel={message}
     >
-      <p className="line-id-attribution-tooltip-line">{message}</p>
+      <p>{message}</p>
     </PreviewHintRingOverlay>
   );
 }

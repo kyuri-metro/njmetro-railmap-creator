@@ -1,31 +1,37 @@
-import { useAppDispatch } from '../hooks';
+import { useRef } from 'react';
+import { useAppDispatch, useAppSelector } from '../hooks';
+import { selectAutoFillNjmetroLineColor } from '../features/preferencesSlice';
+import { selectLineId, selectTotalLength } from '../features/generatorSelectors';
+import { getNjmetroLineBackgroundColor, getNjmetroLineForegroundColor } from '../njmetroLinePalette';
 import {
   setLineId,
-  setThroughIconHeight,
+  setLineIdWithPalette,
   setTotalLength,
   type GeneratorState,
 } from '../features/generatorSlice';
 import {
   normalizeLineIdDraft,
-  parseThroughIconHeightDraft,
   parseTotalLengthDraft,
-  transformThroughIconHeightInput,
   useDebouncedGeneratorField,
   type DebouncedGeneratorField,
 } from './useDebouncedGeneratorField';
 
 export type GeneratorControlDrafts = {
   totalLength: DebouncedGeneratorField;
-  throughIconHeight: DebouncedGeneratorField;
   lineId: DebouncedGeneratorField;
   syncFromGenerator: (state: GeneratorState) => void;
 };
 
-export function useGeneratorControlDrafts(generator: GeneratorState): GeneratorControlDrafts {
+export function useGeneratorControlDrafts(): GeneratorControlDrafts {
   const dispatch = useAppDispatch();
+  const totalLengthValue = useAppSelector(selectTotalLength);
+  const lineIdValue = useAppSelector(selectLineId);
+  const autoFillLineColor = useAppSelector(selectAutoFillNjmetroLineColor);
+  const autoFillLineColorRef = useRef(autoFillLineColor);
+  autoFillLineColorRef.current = autoFillLineColor;
 
   const totalLength = useDebouncedGeneratorField({
-    committedValue: generator.totalLength,
+    committedValue: totalLengthValue,
     formatCommitted: String,
     parse: parseTotalLengthDraft,
     onCommit: (value) => {
@@ -34,31 +40,32 @@ export function useGeneratorControlDrafts(generator: GeneratorState): GeneratorC
     transformInput: (raw) => raw.replace(/\D/g, ''),
   });
 
-  const throughIconHeight = useDebouncedGeneratorField({
-    committedValue: generator.throughIconHeight,
-    formatCommitted: String,
-    parse: parseThroughIconHeightDraft,
-    onCommit: (value) => {
-      dispatch(setThroughIconHeight(value));
-    },
-    transformInput: transformThroughIconHeightInput,
-  });
 
   const lineId = useDebouncedGeneratorField({
-    committedValue: generator.lineId,
+    committedValue: lineIdValue,
     formatCommitted: (value) => value,
     parse: normalizeLineIdDraft,
     onCommit: (value) => {
-      dispatch(setLineId(value));
+      if (!autoFillLineColorRef.current) {
+        dispatch(setLineId(value));
+        return;
+      }
+
+      dispatch(
+        setLineIdWithPalette({
+          lineId: value,
+          color: getNjmetroLineBackgroundColor(value) ?? undefined,
+          textColor: getNjmetroLineForegroundColor(value) ?? undefined,
+        }),
+      );
     },
     transformInput: normalizeLineIdDraft,
   });
 
   const syncFromGenerator = (state: GeneratorState) => {
     totalLength.resetFromCommitted(String(state.totalLength));
-    throughIconHeight.resetFromCommitted(String(state.throughIconHeight));
     lineId.resetFromCommitted(state.lineId);
   };
 
-  return { totalLength, throughIconHeight, lineId, syncFromGenerator };
+  return { totalLength, lineId, syncFromGenerator };
 }

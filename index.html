@@ -1,13 +1,27 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" class="light cds--g10">
   <head>
     <meta charset="UTF-8" />
     <!-- interactive-widget: see https://stackoverflow.com/questions/77812591/when-opening-the-keyboard-on-mobile-how-can-i-force-my-content-to-shrink-to-fit -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
     <title>南京地铁屏蔽门吊板生成器（Beta）</title>
+    <script>
+      (() => {
+        try {
+          const stored = localStorage.getItem('site-theme');
+          const dark = stored === 'dark' || (stored !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+          const root = document.documentElement;
+          root.classList.toggle('dark', dark);
+          root.classList.toggle('light', !dark);
+          root.classList.toggle('cds--g100', dark);
+          root.classList.toggle('cds--g10', !dark);
+          root.style.colorScheme = dark ? 'dark' : 'light';
+        } catch {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <script type="module" src="/src/mainCarbon.tsx"></script>
   </body>
 </html>

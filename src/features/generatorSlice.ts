@@ -1,6 +1,5 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import { getBuiltinOpenedStationsByLineId } from '../builtinOpenedLineStations';
-import { readAutosaveSettings } from '../autosaveStorage';
 import { normalizeTransferLines } from '../normalizeTransfer';
 import { getNjmetroLineBackgroundColor, getNjmetroLineForegroundColor } from '../njmetroLinePalette';
 import { DEFAULT_THROUGH_ICON_HEIGHT } from '../routeBadgeLayout';
@@ -153,22 +152,20 @@ const generatorSlice = createSlice({
       state.direction = action.payload;
     },
     setLineId(state, action: PayloadAction<string>) {
-      const lineId = action.payload;
-      state.lineId = lineId;
+      state.lineId = action.payload;
+    },
+    setLineIdWithPalette(
+      state,
+      action: PayloadAction<{ lineId: string; color?: string; textColor?: string }>,
+    ) {
+      state.lineId = action.payload.lineId;
 
-      if (!readAutosaveSettings().autoFillNjmetroLineColor) {
-        return;
+      if (action.payload.color) {
+        state.idColor = action.payload.color;
       }
 
-      const paletteColor = getNjmetroLineBackgroundColor(lineId);
-      const paletteText = getNjmetroLineForegroundColor(lineId);
-
-      if (paletteColor) {
-        state.idColor = paletteColor;
-      }
-
-      if (paletteText) {
-        state.idTextColor = paletteText;
+      if (action.payload.textColor) {
+        state.idTextColor = action.payload.textColor;
       }
     },
     setIdColor(state, action: PayloadAction<string>) {
@@ -279,6 +276,7 @@ export const {
   setIdColor,
   setIdTextColor,
   setLineId,
+  setLineIdWithPalette,
   setShowStationTypeIcons,
   setUseCapsuleTransferMarkers,
   setFlipFirstStationVertical,

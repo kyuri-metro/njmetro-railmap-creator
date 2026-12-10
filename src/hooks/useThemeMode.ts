@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 
 export type ThemeMode = 'light' | 'dark';
 
@@ -43,8 +43,12 @@ const applyThemeMode = (themeMode: ThemeMode, disableTransitions = false) => {
     rootElement.classList.add(themeTransitionLockClassName);
   }
 
-  rootElement.classList.toggle('dark', themeMode === 'dark');
-  rootElement.classList.toggle('light', themeMode === 'light');
+  const isDark = themeMode === 'dark';
+
+  rootElement.classList.toggle('dark', isDark);
+  rootElement.classList.toggle('light', !isDark);
+  rootElement.classList.toggle('cds--g100', isDark);
+  rootElement.classList.toggle('cds--g10', !isDark);
   rootElement.style.colorScheme = themeMode;
 
   if (disableTransitions) {
@@ -53,13 +57,11 @@ const applyThemeMode = (themeMode: ThemeMode, disableTransitions = false) => {
 };
 
 export const useThemeMode = () => {
-  const [themeMode, setThemeMode] = useState<ThemeMode>('light');
+  const [themeMode, setThemeMode] = useState<ThemeMode>(getInitialThemeMode);
 
-  useEffect(() => {
-    const initialThemeMode = getInitialThemeMode();
-    setThemeMode(initialThemeMode);
-    applyThemeMode(initialThemeMode);
-  }, []);
+  useLayoutEffect(() => {
+    applyThemeMode(themeMode);
+  }, [themeMode]);
 
   const toggleTheme = () => {
     const nextThemeMode: ThemeMode = themeMode === 'dark' ? 'light' : 'dark';

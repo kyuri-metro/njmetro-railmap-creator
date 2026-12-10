@@ -1,3 +1,5 @@
+import { Link } from '@carbon/react';
+
 import type { SvgBox } from './svgPositioning';
 import { PreviewHintRingOverlay } from './PreviewHintRingOverlay';
 
@@ -19,17 +21,17 @@ export function LineIdBlockAttributionOverlay({ viewWidth, viewHeight, box }: Li
       box={box}
       ariaLabel="线路号方块生成器与 NPM 包"
     >
-      <p className="line-id-attribution-tooltip-line">
+      <p>
         南京地铁线路号方块生成器：{' '}
-        <a href={LINE_ID_GENERATOR_URL} target="_blank" rel="noopener noreferrer">
+        <Link href={LINE_ID_GENERATOR_URL} target="_blank" rel="noopener noreferrer">
           {LINE_ID_GENERATOR_URL}
-        </a>
+        </Link>
       </p>
-      <p className="line-id-attribution-tooltip-line">
+      <p>
         也提供 NPM 包：{' '}
-        <a href={LINE_ID_NPM_URL} target="_blank" rel="noopener noreferrer">
+        <Link href={LINE_ID_NPM_URL} target="_blank" rel="noopener noreferrer">
           @kyuri-metro/njmetro-line-id-block-svg-generator
-        </a>
+        </Link>
       </p>
     </PreviewHintRingOverlay>
   );

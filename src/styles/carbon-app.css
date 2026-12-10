@@ -1,0 +1,1708 @@
+/*
+ * Carbon 版 App 的布局 / 预览 / 表格 / 顶栏样式。
+ * 原则：
+ * - 能用 Carbon token 的一律用 var(--cds-*)，不复制旧站点的视觉；
+ * - 不自绘 Carbon 组件内部类名（.cds--*），只用本文件自己的类名与组件公开的 className；
+ * - 产品 SVG（三张吊板）保持白底与自有配色，不受站点主题影响（C83）。
+ */
+
+/* ------------------------------------------------------------------------------------------------
+ * 基础
+ * ---------------------------------------------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+/* 首屏在 Carbon token 可用前使用系统 Canvas；随 color-scheme 自动适配明暗。 */
+html {
+  background: Canvas;
+}
+
+body {
+  /* Carbon 默认 sans 栈；中文由系统 sans-serif 回退。 */
+  font-family: 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;
+  font-size: var(--cds-body-compact-01-font-size);
+  font-weight: var(--cds-body-compact-01-font-weight);
+  line-height: var(--cds-body-compact-01-line-height);
+  letter-spacing: var(--cds-body-compact-01-letter-spacing);
+  background: var(--cds-background);
+  color: var(--cds-text-primary);
+}
+
+.carbon-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.carbon-app {
+  min-height: 100vh;
+  background: var(--cds-background);
+  color: var(--cds-text-primary);
+}
+
+/* ------------------------------------------------------------------------------------------------
+ * 顶栏（T01–T16）
+ * ---------------------------------------------------------------------------------------------- */
+
+.carbon-app .carbon-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  height: auto;
+  min-height: var(--cds-spacing-09);
+  padding-inline: var(--cds-spacing-05) var(--cds-spacing-03);
+  gap: var(--cds-spacing-02);
+  overflow-x: clip;
+}
+
+.carbon-topbar__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--cds-spacing-03);
+  min-width: 0;
+  flex: 0 1 auto;
+}
+
+.carbon-topbar__title {
+  margin: 0;
+  min-width: 0;
+  font-size: var(--cds-heading-compact-01-font-size);
+  font-weight: var(--cds-heading-compact-01-font-weight);
+  line-height: var(--cds-heading-compact-01-line-height);
+  letter-spacing: var(--cds-heading-compact-01-letter-spacing);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.carbon-topbar__title-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.carbon-topbar__beta {
+  flex: 0 0 auto;
+  padding: var(--cds-spacing-01) var(--cds-spacing-03);
+  border: 1px solid var(--cds-border-strong);
+  font-size: var(--cds-label-01-font-size);
+  font-weight: var(--cds-label-01-font-weight);
+  line-height: var(--cds-label-01-line-height);
+  letter-spacing: var(--cds-label-01-letter-spacing);
+}
+
+.carbon-topbar__files,
+.carbon-topbar__actions,
+.carbon-topbar__group {
+  display: flex;
+  align-items: center;
+  gap: var(--cds-spacing-01);
+}
+
+.carbon-topbar__font-status {
+  display: grid;
+  place-items: center;
+  width: var(--cds-spacing-07);
+  height: var(--cds-spacing-07);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--cds-icon-primary);
+  cursor: pointer;
+}
+
+.carbon-topbar__font-status--warning {
+  color: var(--cds-support-warning);
+}
+
+.carbon-topbar__font-status:focus-visible {
+  outline: 2px solid var(--cds-focus);
+  outline-offset: 2px;
+}
+
+.carbon-topbar__files {
+  flex: 0 0 auto;
+}
+
+.carbon-topbar__divider {
+  flex: 0 0 auto;
+  width: 1px;
+  height: var(--cds-spacing-06);
+  margin-inline: var(--cds-spacing-02);
+  border: 0;
+  background: var(--cds-border-subtle);
+}
+
+.carbon-topbar__menu-anchor {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.carbon-topbar__actions {
+  margin-inline-start: auto;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.carbon-more-menu {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--cds-spacing-01);
+}
+
+.carbon-more-menu__item {
+  justify-content: flex-start;
+  width: 100%;
+  max-width: none;
+  text-align: start;
+}
+
+.carbon-more-menu__heading {
+  margin: var(--cds-spacing-04) 0 var(--cds-spacing-02);
+  font-size: var(--cds-label-01-font-size);
+  font-weight: var(--cds-label-01-font-weight);
+  line-height: var(--cds-label-01-line-height);
+  letter-spacing: var(--cds-label-01-letter-spacing);
+  color: var(--cds-text-secondary);
+}
+
+.carbon-more-menu__rule {
+  width: 100%;
+  margin: var(--cds-spacing-03) 0;
+  border: 0;
+  border-block-start: 1px solid var(--cds-border-subtle);
+}
+
+@media (max-width: 768px) {
+  .carbon-topbar__desktop-only {
+    display: none;
+  }
+
+  .carbon-topbar__title {
+    max-width: calc(100vw - (var(--cds-spacing-13) + var(--cds-spacing-07)));
+  }
+}
+
+@media (min-width: 769px) {
+  .carbon-topbar__mobile-only {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------------------------------------------
+ * 主栏 / 栏布局（§3.6）
+ * ---------------------------------------------------------------------------------------------- */
+
+.carbon-main {
+  padding-block: var(--cds-spacing-07);
+  padding-inline: var(--cds-spacing-06);
+}
+
+
+
+
+
+.carbon-setting-fieldset legend {
+  margin: 0;
+}
+
+.carbon-export-section {
+  gap: var(--cds-spacing-03);
+}
+
+.carbon-export-section h2,
+.carbon-export-section p {
+  margin: 0;
+}
+
+.carbon-station-fill-hint {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--cds-spacing-05);
+  gap: var(--cds-spacing-04);
+  inline-size: 100%;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.carbon-station-fill-hint p {
+  margin: 0;
+}
+
+.carbon-column-main .cds--toolbar-content .cds--btn {
+  align-items: center;
+}
+
+.carbon-column-main [hidden] {
+  display: none !important;
+}
+
+
+
+@media (max-width: 768px) {
+  .carbon-column-main .cds--data-table-content {
+    overflow-x: auto;
+  }
+
+  .carbon-column-main .cds--data-table {
+    min-width: 640px;
+  }
+
+  .carbon-station-fill-hint {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr);
+    inline-size: 100%;
+    max-inline-size: 100%;
+  }
+}
+
+@media (max-width: 768px) {
+  .carbon-main {
+    padding-inline: var(--cds-spacing-05);
+  }
+}
+
+/* ------------------------------------------------------------------------------------------------
+ * 区块（说明 / 待办 / 字体检测 / 生成设置 / 站点列表 / 结果）
+ * ---------------------------------------------------------------------------------------------- */
+
+.carbon-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cds-spacing-05);
+  min-width: 0;
+}
+
+/* Carbon “Designing for longer forms”: 标题到表单 40px，form items 32px */
+.carbon-section--form {
+  gap: var(--cds-spacing-07);
+}
+
+/* 字体检测：三项信息默认同时可见（无翻转/无点击展开） */
+
+/* 生成设置（>768 两列，≤768 单列；复选框跨列） */
+
+/* 颜色字段：原生 input[type=color]（Carbon 无 ColorPicker） */
+
+/* ------------------------------------------------------------------------------------------------
+ * 站点列表（L01–L19）
+ * ---------------------------------------------------------------------------------------------- */
+
+/* TableContainer header 不渲染；Carbon 仍会给 toolbar/tbody 上 layer，站点表直接铺在页面上。 */
+
+.carbon-line-swatch {
+  display: block;
+  width: var(--cds-spacing-04);
+  height: var(--cds-spacing-04);
+  border-radius: 50%;
+  border: 1px solid var(--cds-border-subtle);
+}
+
+/* 按线路填充菜单的分组标题：Carbon MenuItemGroup 只有 aria-label，这里补可见标题 */
+.carbon-menu-heading {
+  padding: var(--cds-spacing-03) var(--cds-spacing-05) var(--cds-spacing-02);
+  color: var(--cds-text-secondary);
+  font-size: var(--cds-label-01-font-size);
+  font-weight: var(--cds-label-01-font-weight);
+  line-height: var(--cds-label-01-line-height);
+  letter-spacing: var(--cds-label-01-letter-spacing);
+  white-space: normal;
+  list-style: none;
+  cursor: default;
+}
+
+/* 站点表：Table 原语 + 固定列宽（28% / 34% / auto / 96px） */
+
+
+/* 换乘线路：Carbon Tag（Carbon Core 没有通用 Badge，Tag 是标签/Badge 形态） */
+.carbon-transfer-badge {
+  max-width: 100%;
+  height: 1.25rem;
+  min-height: 1.25rem;
+  min-width: 1.25rem;
+  padding: 0 var(--cds-spacing-03);
+  border-radius: 1rem;
+  font-size: var(--cds-label-01-font-size);
+  font-weight: var(--cds-label-01-font-weight);
+  line-height: var(--cds-label-01-line-height);
+  letter-spacing: var(--cds-label-01-letter-spacing);
+}
+
+.carbon-transfer-badge .cds--tag__label {
+  font-size: var(--cds-label-01-font-size);
+  line-height: var(--cds-label-01-line-height);
+}
+
+/* ------------------------------------------------------------------------------------------------
+ * 预览栏（P01–P08）
+ * ---------------------------------------------------------------------------------------------- */
+
+.carbon-preview {
+  min-width: 0;
+}
+
+@media (min-width: 769px) {
+  .carbon-preview {
+    position: sticky;
+    top: calc(var(--cds-spacing-09) + var(--cds-spacing-04));
+    max-height: calc(100vh - var(--cds-spacing-09) - var(--cds-spacing-06));
+    overflow-y: auto;
+    overflow-x: clip;
+  }
+}
+
+.carbon-preview__loading {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-block-start: var(--cds-spacing-09);
+  background: var(--cds-background);
+}
+
+.carbon-preview__skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cds-spacing-07);
+  inline-size: 100%;
+}
+
+.carbon-preview__skeleton-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cds-spacing-05);
+}
+
+.carbon-preview__skeleton-canvas {
+  block-size: 9rem;
+  inline-size: 100%;
+}
+
+.carbon-section--result {
+  gap: var(--cds-spacing-07);
+}
+
+.carbon-badge-card {
+  min-width: 0;
+}
+
+.carbon-badge-card__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cds-spacing-03);
+}
+
+.carbon-badge-card__title-group {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--cds-spacing-03);
+  min-width: 0;
+}
+
+.carbon-badge-card__title {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.carbon-badge-preview {
+  margin-block-start: var(--cds-spacing-05);
+}
+
+/* 产品输出：白底 + 固定边框，不随主题变化 */
+.carbon-badge-preview svg.badge-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--cds-border-subtle);
+  background: var(--cds-background);
+}
+
+/* ------------------------------------------------------------------------------------------------
+ * 弹层（ComposedModal 适配层）
+ * ---------------------------------------------------------------------------------------------- */
+
+.carbon-dialog__note {
+  margin: 0 0 var(--cds-spacing-05);
+  font-size: var(--cds-helper-text-01-font-size);
+  line-height: var(--cds-helper-text-01-line-height);
+  letter-spacing: var(--cds-helper-text-01-letter-spacing);
+  color: var(--cds-text-secondary);
+}
+
+.carbon-dialog__body-text {
+  margin: 0;
+}
+
+@media (max-width: 768px) {
+  .carbon-dialog .carbon-dialog__container {
+    width: 100vw;
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+  }
+}
+
+.carbon-tool-iframe {
+  display: block;
+  width: 100%;
+  height: 60vh;
+  min-height: calc(var(--cds-spacing-13) * 2);
+  border: 1px solid var(--cds-border-subtle);
+}
+
+/* ------------------------------------------------------------------------------------------------
+ * 表单（弹层内）
+ * ---------------------------------------------------------------------------------------------- */
+
+
+
+.carbon-hint {
+  margin: 0;
+  font-size: var(--cds-helper-text-01-font-size);
+  line-height: var(--cds-helper-text-01-line-height);
+  letter-spacing: var(--cds-helper-text-01-letter-spacing);
+  color: var(--cds-text-secondary);
+}
+
+.carbon-error-text {
+  margin: 0;
+  color: var(--cds-text-error);
+}
+
+
+/* ------------------------------------------------------------------------------------------------
+ * 关于 / 参考样例
+ * ---------------------------------------------------------------------------------------------- */
+
+/* ------------------------------------------------------------------------------------------------
+ * SVG 放大弹层
+ * ---------------------------------------------------------------------------------------------- */
+
+/* ------------------------------------------------------------------------------------------------
+ * 预览提示浮层（P08）
+ * 由 DirectionBadge / RouteBadge 内部的 LineIdBlockAttributionOverlay / FlipFirstStationHintOverlay
+ * 渲染：HTML 层叠在 SVG 之上，不进入序列化（C69）。这里只补齐定位与可见性，不改变结构。
+ * ---------------------------------------------------------------------------------------------- */
+
+.direction-badge-preview-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.direction-badge-preview-wrap > svg.badge-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* react-resizable-panels: Group/Panel/Separator */
+.carbon-columns {
+  display: flex;
+  gap: 0;
+  align-items: stretch;
+  width: 100%;
+  max-width: 1600px;
+  margin-inline: auto;
+}
+
+.carbon-columns::before {
+  content: none !important;
+  display: none !important;
+}
+
+.carbon-columns [data-panel] {
+  min-width: 0;
+}
+
+.carbon-column-main {
+  width: 100%;
+  min-width: 0;
+}
+
+.carbon-split-handle {
+  position: relative;
+  flex: 0 0 1px;
+  width: 1px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.carbon-split-handle::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: 50%;
+  width: 1px;
+  background: var(--cds-border-subtle);
+  transform: translateX(-0.5px);
+}
+
+.carbon-split-handle:hover::after,
+.carbon-split-handle:focus-visible::after,
+.carbon-split-handle[data-separator='active']::after {
+  width: 2px;
+  background: var(--cds-border-interactive);
+}
+
+.carbon-split-handle:focus-visible {
+  outline: 2px solid var(--cds-focus);
+  outline-offset: -2px;
+}
+
+@media (max-width: 768px) {
+  .carbon-columns {
+    flex-direction: column;
+    height: auto;
+  }
+
+  .carbon-columns [data-panel] {
+    flex: 0 0 auto !important;
+    inline-size: 100% !important;
+    max-inline-size: 100% !important;
+    min-inline-size: 0 !important;
+  }
+
+  .carbon-split-handle {
+    display: none;
+  }
+}
+
+/* 预览选择与统一下载浮窗 */
+.carbon-badge-card__select {
+  flex: 0 0 auto;
+}
+
+.carbon-download-bar {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 5;
+  margin-block-start: var(--cds-spacing-07);
+  padding-block-start: var(--cds-spacing-05);
+  background: linear-gradient(
+    to bottom,
+    transparent 0,
+    var(--cds-background) var(--cds-spacing-05)
+  );
+}
+
+.carbon-download-bar__content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cds-spacing-05);
+  padding: var(--cds-spacing-04);
+  border: 1px solid var(--cds-border-subtle);
+  background: transparent;
+}
+
+.carbon-download-bar__content .cds--type-helper-text-01 {
+  color: var(--cds-text-secondary);
+}
+
+@media (max-width: 768px) {
+  .carbon-preview .carbon-download-bar {
+    display: none;
+  }
+}
+
+/* 桌面端：左右栏各自滚动，页面不滚动；下载栏固定在右栏底部 */
+@media (min-width: 769px) {
+  .carbon-main {
+    height: calc(100dvh - var(--cds-spacing-09));
+    padding: 0 var(--cds-spacing-05);
+    overflow: hidden;
+  }
+
+  .carbon-columns {
+    height: 100%;
+    min-height: 0;
+    width: 100%;
+    max-width: none;
+    margin-inline: 0;
+    align-items: stretch !important;
+  }
+
+  .carbon-columns [data-panel] {
+    height: 100%;
+    min-height: 0;
+  }
+
+  .carbon-column-main {
+    height: 100%;
+    min-height: 0;
+    overflow-y: scroll;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+    scrollbar-color: var(--cds-border-strong) var(--cds-background);
+    padding: var(--cds-spacing-07) var(--cds-spacing-05) var(--cds-spacing-07)
+      var(--cds-spacing-06);
+  }
+
+  .carbon-preview {
+    position: relative;
+    top: auto;
+    inset-block-start: auto;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    max-height: none;
+    overflow: hidden;
+  }
+
+  .carbon-preview__scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: scroll;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+    scrollbar-color: var(--cds-border-strong) var(--cds-background);
+    padding: var(--cds-spacing-07) var(--cds-spacing-05) var(--cds-spacing-07)
+      var(--cds-spacing-06);
+  }
+
+  .carbon-column-main::-webkit-scrollbar,
+  .carbon-preview__scroll::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  .carbon-column-main::-webkit-scrollbar-track,
+  .carbon-preview__scroll::-webkit-scrollbar-track {
+    background: var(--cds-background);
+  }
+
+  .carbon-column-main::-webkit-scrollbar-thumb,
+  .carbon-preview__scroll::-webkit-scrollbar-thumb {
+    background: var(--cds-border-strong);
+  }
+}
+
+@media (max-width: 768px) {
+  .carbon-main {
+    height: auto;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .carbon-column-main {
+    height: auto;
+    overflow: visible;
+    padding: var(--cds-spacing-07) var(--cds-spacing-05);
+  }
+
+  .carbon-preview {
+    height: auto;
+    overflow: visible;
+  }
+
+  .carbon-preview__scroll {
+    display: block;
+    height: auto;
+    overflow: visible;
+    padding: var(--cds-spacing-07) var(--cds-spacing-05);
+  }
+}
+
+.carbon-export-section {
+  gap: var(--cds-spacing-03);
+}
+
+/* 线路参数：按左栏自身宽度而不是视口宽度换行 */
+.carbon-columns [data-panel] {
+  container-type: inline-size;
+}
+
+/*
+ * 2 列最小宽度：
+ * 双列 Grid 约 480px + 左栏 padding 40 + Tab content padding 32
+ * 约 552px；留 24px 余量 → 576px（36rem）
+ */
+@container (max-width: 35rem) {
+  .carbon-section--form .cds--css-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .carbon-section--form .cds--css-grid-column {
+    grid-column: 1 / -1 !important;
+    inline-size: auto;
+    max-inline-size: none;
+    margin-inline-end: 0;
+  }
+}
+
+/* 让 Grid 与标题对齐；列间距用 grid gap，避免最后一列留下尾部 margin */
+
+
+/* 换乘线路胶囊：宁可换行，也不压缩线路号文字 */
+.carbon-transfer-badges {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  min-inline-size: 0;
+  row-gap: var(--cds-spacing-02);
+}
+
+.carbon-transfer-badges .carbon-transfer-badge {
+  flex: 0 0 auto !important;
+  inline-size: auto !important;
+  min-inline-size: max-content;
+  max-inline-size: none !important;
+  white-space: nowrap;
+}
+
+.carbon-transfer-badges .carbon-transfer-badge .cds--tag__label {
+  overflow: visible;
+  white-space: nowrap;
+  text-overflow: clip;
+}
+
+/* ComboBox 菜单：去掉浏览器默认列表圆点，并给带分组标题的选项足够高度 */
+.cds--list-box__menu,
+.cds--list-box__menu-item {
+  list-style: none;
+}
+
+.cds--list-box__menu {
+  margin: 0;
+  padding: 0;
+}
+
+
+
+
+/* 左栏：滚动内容 + 固定在面板底部的步骤导航 */
+.carbon-column-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+  scrollbar-gutter: auto;
+}
+
+.carbon-step-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cds-spacing-05);
+  margin-block-start: var(--cds-spacing-07);
+  padding-block-start: var(--cds-spacing-05);
+  border-block-start: 1px solid var(--cds-border-subtle);
+}
+
+.carbon-step-nav__button.cds--btn {
+  align-items: center;
+  min-block-size: 3.5rem;
+  padding-block: var(--cds-spacing-02);
+}
+
+.carbon-step-nav__button--next {
+  margin-inline-start: auto;
+}
+
+.carbon-step-nav__text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  line-height: 1.2;
+}
+
+.carbon-step-nav__button--next .carbon-step-nav__text {
+  align-items: flex-end;
+}
+
+@media (max-width: 768px) {
+  .carbon-column-main {
+    height: auto;
+    overflow: visible;
+  }
+}
+
+/* 站点列表工具栏：滚动左栏时保持在顶部 */
+@media (min-width: 769px) {
+  .carbon-station-toolbar {
+    position: sticky;
+    inset-block-start: calc(-1 * var(--cds-spacing-07));
+    z-index: 4;
+    border-block-end: 1px solid var(--cds-border-subtle);
+  }
+}
+
+@media (max-width: 768px) {
+  .carbon-station-table {
+    table-layout: fixed;
+  }
+
+  .carbon-station-table th:nth-child(1),
+  .carbon-station-table td:nth-child(1),
+  .carbon-station-table th:nth-child(5),
+  .carbon-station-table td:nth-child(5) {
+    inline-size: 3rem;
+  }
+
+  .carbon-station-table th:nth-child(2) {
+    inline-size: 28%;
+  }
+
+  .carbon-station-table th:nth-child(3) {
+    inline-size: 28%;
+  }
+
+  .carbon-station-table td:nth-child(3) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .carbon-station-table th:nth-child(4) {
+    inline-size: auto;
+  }
+}
+
+@media (min-width: 769px) {
+  .carbon-preview__scroll {
+    padding-block-end: 112px;
+  }
+}
+
+/* 统一下载浮窗：移动端底栏为基础，内部保持左格式 / 右按钮 */
+.carbon-download-bar--floating {
+  position: fixed;
+  inset-inline: var(--cds-spacing-06);
+  inset-block-end: var(--cds-spacing-06);
+  z-index: 30;
+  display: block;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.carbon-download-bar--floating .carbon-download-bar__content {
+  min-block-size: 3rem;
+  padding: 0 var(--cds-spacing-05);
+  border: 1px solid var(--cds-border-subtle);
+  background: var(--cds-background);
+}
+
+.carbon-download-bar--floating .carbon-download-bar__content > .cds--btn {
+  flex: 0 0 auto;
+  min-inline-size: 9rem;
+  min-block-size: 3rem;
+  margin: 0;
+  align-items: center;
+}
+
+@media (max-width: 768px) {
+  .carbon-download-bar--floating {
+    inset-inline: var(--cds-spacing-05);
+    inset-block-end: var(--cds-spacing-05);
+  }
+}
+
+
+.carbon-download-bar--floating .carbon-download-bar__content {
+  box-shadow: 0 2px 6px var(--cds-shadow, rgba(0, 0, 0, 0.3));
+}
+
+
+
+/* Carbon toast：标准 18rem 宽度，固定右上角，不覆盖顶部栏 */
+.carbon-download-toast {
+  position: fixed;
+  inset-block-start: calc(var(--cds-spacing-09) + var(--cds-spacing-05));
+  inset-inline-end: var(--cds-spacing-05);
+  z-index: 100;
+  max-inline-size: calc(100vw - (2 * var(--cds-spacing-05)));
+}
+
+@media (max-width: 768px) {
+  .carbon-download-toast {
+    inset-block-start: calc(var(--cds-spacing-09) + var(--cds-spacing-03));
+    inset-inline: var(--cds-spacing-05);
+    inline-size: auto;
+    max-inline-size: none;
+  }
+}
+
+
+
+
+/* 桌面：右下角阴影卡片；移动：贴底 App Bar */
+.carbon-download-bar--floating {
+  inset-inline: auto var(--cds-spacing-06);
+  inline-size: min(40rem, calc(100vw - 3rem));
+}
+
+@media (max-width: 768px) {
+  .carbon-download-bar--floating {
+    inset-inline: 0;
+    inset-block-end: 0;
+    inline-size: auto;
+  }
+
+  .carbon-download-bar--floating .carbon-download-bar__content {
+    border-inline: 0;
+    border-block-end: 0;
+    box-shadow: 0 -2px 6px var(--cds-shadow, rgba(0, 0, 0, 0.3));
+    padding-inline: var(--cds-spacing-05);
+  }
+}
+
+.carbon-rmg-import-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cds-spacing-03);
+}
+
+.carbon-rmg-import-hint p {
+  margin: 0;
+}
+
+/* 沉浸式左栏：Tabs 占满，滚动发生在 tab page 内部 */
+.carbon-column-main {
+  block-size: 100%;
+}
+
+.carbon-tabs-shell {
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+  min-block-size: 0;
+}
+
+.carbon-tabs-shell > .cds--tabs {
+  flex: 0 0 auto;
+  inline-size: 100%;
+}
+
+.carbon-tabs-shell > .cds--tabs .cds--tab--list {
+  inline-size: 100%;
+}
+
+.carbon-tabs-shell > .cds--tabs .cds--tabs__nav-item {
+  flex: 1 1 0;
+  min-inline-size: 0;
+}
+
+.carbon-tabs-shell > .cds--tab-content {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow-y: scroll;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--cds-border-strong) var(--cds-background);
+  padding: var(--cds-spacing-07) var(--cds-spacing-05) 112px
+    var(--cds-spacing-06);
+}
+
+.carbon-tabs-shell > .cds--tab-content::-webkit-scrollbar {
+  inline-size: 8px;
+}
+
+.carbon-tabs-shell > .cds--tab-content::-webkit-scrollbar-track {
+  background: var(--cds-background);
+}
+
+.carbon-tabs-shell > .cds--tab-content::-webkit-scrollbar-thumb {
+  background: var(--cds-border-strong);
+}
+
+@media (max-width: 768px) {
+  .carbon-tabs-shell {
+    block-size: calc(100dvh - var(--cds-spacing-09));
+  }
+
+  .carbon-tabs-shell > .cds--tab-content {
+    padding-inline: var(--cds-spacing-05);
+  }
+
+
+}
+
+
+
+
+/* 站点表占满 Tabs 页面宽度，左右贴边 */
+.carbon-station-table-scroll {
+  inline-size: calc(100% + 40px);
+  margin-inline: calc(-1 * var(--cds-spacing-06))
+    calc(-1 * var(--cds-spacing-05));
+}
+
+@media (max-width: 768px) {
+  .carbon-tabs-shell > .cds--tab-content {
+    overflow-x: hidden;
+  }
+
+  .carbon-station-table-scroll {
+    inline-size: calc(100% + 32px);
+    max-inline-size: 100vw;
+    margin-inline: calc(-1 * var(--cds-spacing-05));
+  }
+
+  .carbon-station-table-scroll .cds--data-table-container,
+  .carbon-station-table-scroll .cds--data-table-content {
+    inline-size: 100%;
+    max-inline-size: 100%;
+  }
+
+  .carbon-station-table-scroll .cds--data-table-content {
+    overflow-x: auto;
+  }
+
+  .carbon-station-toolbar {
+    position: sticky;
+    inset-block-start: calc(-1 * var(--cds-spacing-07));
+    z-index: 4;
+    inline-size: 100%;
+    max-inline-size: 100%;
+    border-block-end: 1px solid var(--cds-border-subtle);
+  }
+
+  .carbon-station-toolbar .cds--table-toolbar {
+    inline-size: 100%;
+    block-size: var(--cds-spacing-09);
+    min-block-size: var(--cds-spacing-09);
+  }
+
+  .carbon-station-toolbar .cds--toolbar-content {
+    block-size: var(--cds-spacing-09);
+    padding-block-end: 0;
+    flex-wrap: nowrap;
+  }
+}
+
+
+
+.carbon-total-length-control {
+  min-inline-size: 0;
+}
+
+.carbon-total-length-control .cds--slider-container {
+  inline-size: 100%;
+  max-inline-size: 100%;
+  gap: var(--cds-spacing-05);
+}
+
+.carbon-total-length-control .cds--slider__range-label {
+  display: none;
+}
+
+.carbon-total-length-control .cds--slider {
+  flex: 1 1 auto;
+  inline-size: auto;
+  min-inline-size: 0;
+  max-inline-size: none;
+}
+
+.carbon-total-length-control .cds--slider-text-input-wrapper {
+  flex: 0 0 auto;
+}
+
+.carbon-total-length-control .cds--slider-text-input-wrapper {
+  flex: 0 0 5rem;
+}
+
+.carbon-total-length-control .cds--slider-text-input {
+  inline-size: 5rem;
+}
+
+.carbon-settings-menu {
+  min-inline-size: 20rem;
+}
+
+@media (min-width: 769px) {
+  .carbon-main {
+    padding: 0;
+  }
+
+  .carbon-tabs-shell > .cds--tab-content {
+    padding-inline: var(--cds-spacing-05);
+  }
+
+  .carbon-preview__scroll {
+    padding-inline: var(--cds-spacing-05);
+  }
+
+  .carbon-station-table-scroll {
+    inline-size: calc(100% + 32px);
+    margin-inline: calc(-1 * var(--cds-spacing-05));
+  }
+}
+
+.carbon-topbar__line-search {
+  inline-size: min(18rem, 22vw);
+  flex: 0 1 18rem;
+}
+
+.carbon-topbar__line-search .cds--search {
+  block-size: 2rem;
+}
+
+.carbon-line-search--mobile {
+  display: none;
+}
+
+.carbon-line-search .cds--popover-content {
+  inline-size: min(24rem, 80vw);
+}
+
+.carbon-line-search__result {
+  display: flex;
+  align-items: center;
+  gap: var(--cds-spacing-03);
+}
+
+.carbon-line-search .cds--contained-list {
+  max-block-size: 18rem;
+  overflow-y: auto;
+}
+
+@media (max-width: 768px) {
+  .carbon-topbar__line-search {
+    display: none;
+  }
+
+  .carbon-line-search--mobile {
+    display: block;
+  }
+}
+
+.carbon-step-tabs {
+  border-block-end: 1px solid var(--cds-border-subtle);
+}
+
+.carbon-step-tabs .cds--tabs__nav-item {
+  background: transparent;
+}
+
+.carbon-step-tabs .cds--tabs__nav-item--selected,
+.carbon-step-tabs .cds--tabs__nav-item--selected:hover {
+  background: transparent;
+  box-shadow: inset 0 -1px 0 0 var(--cds-border-interactive);
+}
+
+
+
+
+.carbon-download-bar--floating {
+  inline-size: min(32rem, calc(100vw - 3rem));
+}
+
+.carbon-download-bar--floating .carbon-download-bar__content {
+  align-items: center;
+  padding-inline-end: 0;
+}
+
+.carbon-download-bar__actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+}
+
+.carbon-download-bar__actions .cds--btn {
+  margin: 0;
+}
+
+@media (max-width: 768px) {
+  .carbon-download-bar--floating {
+    inline-size: auto;
+  }
+}
+
+.carbon-line-search .cds--label {
+  display: none;
+}
+
+
+
+@media (max-width: 768px) {
+  .carbon-topbar__line-search {
+    display: block;
+    flex: 1 1 9rem;
+    inline-size: auto;
+    max-inline-size: 14rem;
+    min-inline-size: 8rem;
+  }
+
+  .carbon-line-search--mobile {
+    display: none;
+  }
+}
+
+
+.carbon-mobile-settings {
+  padding: var(--cds-spacing-05);
+}
+
+@media (max-width: 768px) {
+  .carbon-topbar__beta,
+  .carbon-topbar__font-status {
+    display: none;
+  }
+
+  .carbon-topbar__brand {
+    flex: 1 1 4rem;
+    min-inline-size: 0;
+  }
+
+  .carbon-topbar__title {
+    max-inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  .carbon-topbar__actions {
+    flex: 0 0 auto;
+    margin-inline-start: 0;
+  }
+
+  .carbon-topbar__line-search {
+    flex: 1 1 10rem;
+    min-inline-size: 9rem;
+    max-inline-size: 14rem;
+  }
+}
+
+.carbon-download-bar__actions {
+  margin-inline-start: auto;
+}
+
+.carbon-format-menu .cds--menu-button__trigger::before {
+  content: "";
+  flex: 0 0 auto;
+  inline-size: 1rem;
+  block-size: 1rem;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M13 7 12.3 6.3 8.5 10.1 8.5 1 7.5 1 7.5 10.1 3.7 6.3 3 7 8 12zM13 12v2H3v-2H2v2c0 .6.4 1 1 1h10c.6 0 1-.4 1-1v-2h-1z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M13 7 12.3 6.3 8.5 10.1 8.5 1 7.5 1 7.5 10.1 3.7 6.3 3 7 8 12zM13 12v2H3v-2H2v2c0 .6.4 1 1 1h10c.6 0 1-.4 1-1v-2h-1z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.carbon-step-tabs {
+  padding-inline: 0;
+}
+
+@media (min-width: 769px) {
+  .carbon-download-bar--floating {
+    inline-size: fit-content;
+  }
+}
+
+
+.carbon-step-nav__button--next.cds--btn {
+  justify-content: flex-end;
+  text-align: end;
+}
+
+.carbon-station-table td:last-child {
+  padding: 0;
+  text-align: center;
+}
+
+.carbon-station-row-actions {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  block-size: 100%;
+}
+
+.carbon-station-row-actions > .cds--icon-tooltip {
+  display: block;
+  inline-size: 2.5rem;
+  block-size: 100%;
+}
+
+.carbon-station-row-actions .cds--tooltip-trigger__wrapper {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.carbon-station-row-actions .cds--btn {
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  min-block-size: 2.5rem;
+  margin: 0;
+  border-radius: 0;
+}
+
+.carbon-badge-card__heading {
+  position: relative;
+  padding-inline-end: var(--cds-spacing-07);
+}
+
+.carbon-badge-card__select {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  z-index: 1;
+}
+
+.carbon-badge-card .carbon-badge-card__select {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  margin: 0;
+  z-index: 1;
+}
+
+.carbon-through-hint {
+  margin: 0;
+}
+
+
+
+
+
+.carbon-download-bar--floating .carbon-download-bar__content {
+  min-block-size: 3rem;
+  block-size: 3rem;
+  padding: 0;
+}
+
+.carbon-download-bar__actions .cds--btn {
+  block-size: 3rem;
+  min-block-size: 3rem;
+}
+
+
+
+.carbon-download-bar--floating .carbon-download-bar__content {
+  border-block: 0;
+}
+
+.carbon-download-bar--floating .carbon-download-bar__content {
+  border: 0;
+}
+
+.carbon-segment-action {
+  align-self: end;
+}
+
+.carbon-step-nav__button--next .carbon-step-nav__text {
+  margin-inline-start: auto;
+}
+
+.carbon-step-nav__button--next .carbon-step-nav__text {
+  inline-size: 100%;
+}
+
+.carbon-step-nav__button--next .carbon-step-nav__text {
+  flex: 1 1 auto;
+  text-align: end;
+}
+
+.carbon-step-nav__button.cds--btn {
+  padding-inline: var(--cds-spacing-05);
+}
+
+
+
+
+.carbon-download-bar--floating .carbon-download-bar__content {
+  background: var(--cds-background);
+}
+
+.carbon-station-table.cds--data-table tbody tr,
+.carbon-station-table.cds--data-table tbody tr td,
+.carbon-station-table.cds--data-table tbody tr th {
+  background-color: transparent;
+}
+
+
+
+/* 模态层打开时，禁止继续拖动左右分隔 */
+body.cds--body--with-modal-open .carbon-split-handle,
+body:has(.cds--modal.is-visible) .carbon-split-handle,
+body:has(dialog[open]) .carbon-split-handle {
+  pointer-events: none;
+  cursor: default;
+}
+
+
+/* react-colorful 触发控件（字段与表格色块） */
+.carbon-color-trigger {
+  display: flex;
+  align-items: center;
+  gap: var(--cds-spacing-03);
+  inline-size: 100%;
+  min-block-size: 2.5rem;
+  padding: 0 var(--cds-spacing-05);
+  border: 0;
+  border-block-end: 1px solid var(--cds-border-strong);
+  background: var(--cds-field);
+  color: var(--cds-text-primary);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.carbon-color-trigger:hover {
+  background: var(--cds-field-hover);
+}
+
+.carbon-color-trigger:focus-visible {
+  outline: 2px solid var(--cds-focus);
+  outline-offset: -2px;
+}
+
+.carbon-color-trigger__swatch {
+  flex: 0 0 auto;
+  inline-size: 1rem;
+  block-size: 1rem;
+  border: 1px solid var(--cds-border-subtle);
+}
+
+
+
+.carbon-color-popover {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cds-spacing-05);
+  inline-size: 16rem;
+  max-inline-size: calc(100vw - (2 * var(--cds-spacing-05)));
+  max-block-size: calc(100vh - (2 * var(--cds-spacing-05)));
+  padding: var(--cds-spacing-05);
+  overflow-y: auto;
+  box-shadow: 0 2px 6px var(--cds-shadow, rgb(0 0 0 / 20%));
+}
+
+.carbon-color-popover .sketch-picker {
+  inline-size: 100% !important;
+  padding: 0 !important;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+  font-family: var(--cds-font-family-sans-serif, 'IBM Plex Sans', sans-serif);
+}
+
+/* Carbon Dropdown 的 inline-block label 默认按 baseline 对齐，统一改为顶部对齐 */
+.cds--label {
+  vertical-align: top;
+}
+
+/* 站点列表操作位于 Tabs 栏右侧 */
+.carbon-tabs-shell {
+  position: relative;
+}
+
+.carbon-tab-actions {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  block-size: var(--cds-spacing-09);
+  gap: 0;
+  background: transparent;
+}
+
+.carbon-tab-actions .cds--btn {
+  inline-size: 3rem;
+  block-size: 3rem;
+  min-block-size: 3rem;
+  padding: 0;
+}
+
+/* 未进入批量选择时，站点表工具栏不占高度 */
+.carbon-station-toolbar:not(:has(.cds--batch-actions--active)) {
+  display: none;
+}
+
+
+
+
+.carbon-color-pair > :nth-child(2) .carbon-color-trigger {
+  border-inline-start: 1px solid var(--cds-border-subtle);
+}
+
+.carbon-transfer-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--cds-spacing-05);
+  align-items: end;
+}
+
+.carbon-transfer-line__actions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-start;
+}
+
+@media (max-width: 500px) {
+  .carbon-transfer-line {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .carbon-transfer-line__actions {
+    grid-column: 1;
+  }
+}
+
+
+
+
+.carbon-station-table tbody tr[aria-current='true'],
+.carbon-station-table.cds--data-table tbody tr[aria-current='true'] td {
+  background-color: var(--cds-layer-selected);
+}
+
+.carbon-station-table tbody tr[aria-current='true']:hover,
+.carbon-station-table.cds--data-table tbody tr[aria-current='true']:hover td {
+  background-color: var(--cds-layer-selected-hover);
+}
+
+/* 第一个 IconTab 的 Tooltip 默认居中会超出左边缘，改为左对齐 */
+.carbon-step-tabs .cds--tab--list > .cds--popover-container:first-child .cds--tooltip-content {
+  left: 0;
+  transform: translate(0, 30px);
+}
+
+
+.carbon-preview__font-warning {
+  margin-block-end: var(--cds-spacing-05);
+}
+
+.carbon-preview__font-warning .cds--inline-notification {
+  max-inline-size: none;
+  margin: 0;
+}
+
+
+@media (max-width: 768px) {
+  .carbon-mobile-preview .carbon-preview {
+    min-inline-size: 0;
+  }
+
+  .carbon-mobile-preview .carbon-preview__scroll {
+    padding: 0;
+  }
+
+  .carbon-mobile-preview .carbon-preview__font-warning {
+    padding: 0;
+  }
+}
+
+/* 移动端也使用桌面端右下的紧凑阴影下载按钮组 */
+@media (max-width: 768px) {
+  .carbon-download-bar--floating {
+    inset-inline: auto var(--cds-spacing-05);
+    inset-block-end: var(--cds-spacing-05);
+    inline-size: fit-content;
+    max-inline-size: calc(100vw - (2 * var(--cds-spacing-05)));
+  }
+
+  .carbon-download-bar--floating .carbon-download-bar__content {
+    border: 0;
+    box-shadow: 0 2px 6px var(--cds-shadow, rgba(0, 0, 0, 0.3));
+    padding-inline: 0;
+  }
+}
+
+/* 字体检测 Toggletip：浮层阴影 + 卡片化结果 */
+.carbon-font-toggletip .cds--popover-content {
+  border: 1px solid var(--cds-border-subtle);
+  box-shadow:
+    0 2px 6px rgb(0 0 0 / 30%),
+    0 8px 24px rgb(0 0 0 / 12%);
+}
+
+.carbon-font-toggletip__content {
+  min-inline-size: 18rem;
+  max-inline-size: 20rem;
+}
+
+.carbon-font-toggletip__title,
+.carbon-font-toggletip__hint {
+  margin: 0;
+}
+
+.carbon-font-toggletip__title {
+  color: var(--cds-text-primary);
+}
+
+.carbon-font-toggletip__hint {
+  color: var(--cds-text-secondary);
+}
+
+.carbon-font-detection-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cds-spacing-03);
+}
+
+.carbon-font-detection-card.cds--tile {
+  padding: var(--cds-spacing-04) var(--cds-spacing-05);
+  border: 1px solid var(--cds-border-subtle);
+  background: var(--cds-layer);
+}
+
+.carbon-font-detection-card__row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--cds-spacing-04);
+}
+
+.carbon-font-detection-card__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cds-spacing-01);
+  min-inline-size: 0;
+}
+
+.carbon-font-detection-card__title,
+.carbon-font-detection-card__family {
+  margin: 0;
+}
+
+.carbon-font-detection-card__title {
+  color: var(--cds-text-primary);
+}
+
+.carbon-font-detection-card__family {
+  color: var(--cds-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+/* 移动端只由 tab-content 负责滚动。
+ * react-resizable-panels 的 Panel 内层自带 overflow:auto，必须覆盖，
+ * 否则会出现第二套滚动条。用 data-panel 的通用子选择器，不绑定具体面板 id。 */
+@media (max-width: 768px) {
+  .carbon-columns > [data-panel] > div {
+    overflow: hidden !important;
+  }
+}

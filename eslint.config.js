@@ -6,7 +6,16 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
-    ignores: ['dist/**', 'coverage/**', 'worker-configuration.d.ts', '.wrangler/**'],
+    ignores: [
+      'dist/**',
+      'dist-compare/**',
+      'coverage/**',
+      'worker-configuration.d.ts',
+      '.wrangler/**',
+      '.compare-artifacts/**',
+      '.pw-edge-profile/**',
+      '.npm-cache/**',
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,

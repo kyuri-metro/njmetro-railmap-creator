@@ -16,7 +16,7 @@
 - GitHub 仓库：https://github.com/kyuri-metro/njmetro-railmap-creator
 - GitHub Issues：https://github.com/kyuri-metro/njmetro-railmap-creator/issues
 - 更多工具：https://umamichi.moe/tools/
-- 仓库文档：参见 [docs/](docs/)
+- 仓库文档：参见 [docs/](docs/)`n- [UI 验收清单](docs/carbon-ui-acceptance-checklist.md)`n- [AI 生成的调研与历史文档](docs/vibe-outputs/)
 
 ## 反馈
 
@@ -36,7 +36,7 @@ CI（`.github/workflows/ci.yml`）会在 push/PR 到 `main` 时跑构建与单�
 
 ## 项目内容
 
-- 基于 Vite + React + TypeScript 构建
+- 基于 Vite + React + TypeScript + **Carbon Design System** 构建；主入口为 Carbon 版（`index.html` → `src/mainCarbon.tsx` → `src/AppCarbon.tsx`）
 - 页面内可编辑生成参数、站点列表与当前站
 - 支持预览 CurrentStationBadge、DirectionBadge、RouteBadge 三类输出
 - docs/ 目录用于存放现有资料、方向说明、路线图与参考 SVG
@@ -65,6 +65,30 @@ CI（`.github/workflows/ci.yml`）会在 push/PR 到 `main` 时跑构建与单�
 - 页面和 SVG 文本统一使用无衬线字体栈，中文优先尝试微软雅黑、苹方、冬青黑体、Noto Sans CJK、思源黑体等，最后回退到系统 sans-serif。
 - 不直接内嵌微软雅黑、方正黑体、Helvetica 字体文件；是否可用取决于用户设备是否已安装。
 - 如需跨平台保持更高一致性，应优先选用允许网页分发的开源字体，例如 Noto Sans CJK 或思源黑体；若需要绝对一致的导出效果，建议将关键文字转为路径。
+
+### 调试：模拟字体缺失
+
+开发模式下可以在 URL 后添加：
+
+```text
+?debug-missing-fonts=1
+```
+
+例如：
+
+```text
+http://localhost:5173/?debug-missing-fonts=1
+```
+
+效果：
+
+- 所有目标字体都会被强制判定为未安装
+- 右栏显示“字体检测未通过”警告条
+- 顶栏字体状态图标进入警告状态
+- 打印或下载时显示字体缺失确认 Dialog
+
+该参数仅在 `import.meta.env.DEV` 下生效，生产构建会忽略它。
+刷新页面并移除查询参数即可恢复正常字体检测。
 
 ## LLM 生成代码说明
 
