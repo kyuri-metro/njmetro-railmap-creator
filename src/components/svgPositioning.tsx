@@ -32,16 +32,6 @@ export type PositionConstraints = {
   centerY?: number | CenterConstraint;
 };
 
-type PositionedSvgElementProps = Readonly<{
-  localBoxes: Record<string, SvgBox>;
-  resolvedBoxes: Record<string, SvgBox>;
-  canvas: SvgBox;
-  children: ReactNode;
-  constraints: PositionConstraints;
-  id: string;
-  onMeasure: (id: string, localBox: SvgBox, resolvedBox: SvgBox) => void;
-}>;
-
 const areBoxesEqual = (left?: SvgBox, right?: SvgBox) => {
   if (!left || !right) {
     return false;
@@ -125,41 +115,6 @@ const collectConstraintTargets = (constraints: PositionConstraints) => {
   return [...targets];
 };
 
-const detectAnchorCycle = (graph: Map<string, string[]>, startId: string) => {
-  const visited = new Set<string>();
-  const visiting = new Set<string>();
-  const path: string[] = [];
-
-  const visit = (nodeId: string): string[] | null => {
-    if (visiting.has(nodeId)) {
-      const cycleStartIndex = path.indexOf(nodeId);
-      return cycleStartIndex === -1 ? [nodeId, nodeId] : [...path.slice(cycleStartIndex), nodeId];
-    }
-
-    if (visited.has(nodeId)) {
-      return null;
-    }
-
-    visiting.add(nodeId);
-    path.push(nodeId);
-
-    for (const targetId of graph.get(nodeId) ?? []) {
-      const cyclePath = visit(targetId);
-
-      if (cyclePath) {
-        return cyclePath;
-      }
-    }
-
-    path.pop();
-    visiting.delete(nodeId);
-    visited.add(nodeId);
-    return null;
-  };
-
-  return visit(startId);
-};
-
 const computeAxisTranslation = (
   box: SvgBox,
   boxes: Record<string, SvgBox>,
@@ -216,62 +171,90 @@ const computeTranslation = (box: SvgBox, boxes: Record<string, SvgBox>, canvas: 
   return { translateX, translateY };
 };
 
-function PositionedSvgElement({ localBoxes, resolvedBoxes, canvas, children, constraints, id, onMeasure }: PositionedSvgElementProps) {
-  const contentRef = useRef<SVGGElement | null>(null);
-  const localBoxesRef = useRef(localBoxes);
-  const resolvedBoxesRef = useRef(resolvedBoxes);
-  localBoxesRef.current = localBoxes;
-  resolvedBoxesRef.current = resolvedBoxes;
 
-  const selfLocalBox = localBoxes[id];
-  const dependentTargets = useMemo(() => collectConstraintTargets(constraints), [constraints]);
 
-  const { translateX, translateY } = selfLocalBox
-    ? computeTranslation(selfLocalBox, resolvedBoxes, canvas, constraints)
-    : { translateX: 0, translateY: 0 };
+type PositionedSvgElementProps = Readonly<{
+  layout?: SvgLayoutBox;
+  children: ReactNode;
+  id: string;
+  registerNode: (id: string, node: SVGGElement | null) => void;
+}>;
 
-  const isReady = Boolean(selfLocalBox) && dependentTargets.every((targetId) => Boolean(resolvedBoxes[targetId]));
+type SvgLayoutBox = {
+  local: SvgBox;
+  resolved: SvgBox;
+};
 
-  useLayoutEffect(() => {
-    if (!contentRef.current) {
-      return;
-    }
+const areLayoutBoxesEqual = (left?: SvgLayoutBox, right?: SvgLayoutBox) => {
+  if (!left || !right) {
+    return false;
+  }
 
-    const nextBox = contentRef.current.getBBox();
-    const normalizedBox = {
-      x: nextBox.x,
-      y: nextBox.y,
-      width: nextBox.width,
-      height: nextBox.height,
-    };
+  return areBoxesEqual(left.local, right.local) && areBoxesEqual(left.resolved, right.resolved);
+};
 
-    const resolvedBox = {
-      x: normalizedBox.x + translateX,
-      y: normalizedBox.y + translateY,
-      width: normalizedBox.width,
-      height: normalizedBox.height,
-    };
+function PositionedSvgElement({ layout, children, id, registerNode }: PositionedSvgElementProps) {
+  const setNode = useCallback(
+    (node: SVGGElement | null) => {
+      registerNode(id, node);
+    },
+    [id, registerNode],
+  );
 
-    if (
-      !areBoxesEqual(localBoxesRef.current[id], normalizedBox) ||
-      !areBoxesEqual(resolvedBoxesRef.current[id], resolvedBox)
-    ) {
-      onMeasure(id, normalizedBox, resolvedBox);
-    }
-  }, [children, id, localBoxes, onMeasure, resolvedBoxes, translateX, translateY]);
+  const translateX = layout ? layout.resolved.x - layout.local.x : 0;
+  const translateY = layout ? layout.resolved.y - layout.local.y : 0;
 
   return (
-    <g ref={contentRef} visibility={isReady ? 'visible' : 'hidden'} transform={`translate(${translateX} ${translateY})`}>
+    <g
+      ref={setNode}
+      visibility={layout ? 'visible' : 'hidden'}
+      transform={`translate(${translateX} ${translateY})`}
+    >
       {children}
     </g>
   );
 }
 
-export function useSvgPositioner(width: number, height: number) {
-  const [localBoxes, setLocalBoxes] = useState<Record<string, SvgBox>>({});
-  const [resolvedBoxes, setResolvedBoxes] = useState<Record<string, SvgBox>>({});
-  const renderConstraintGraph = new Map<string, string[]>();
+const getTopologicalOrder = (
+  ids: string[],
+  dependencies: Map<string, string[]>,
+  indegree: Map<string, number>,
+) => {
+  const dependents = new Map<string, string[]>(ids.map((id) => [id, []]));
 
+  for (const [id, targets] of dependencies) {
+    for (const target of targets) {
+      dependents.get(target)?.push(id);
+    }
+  }
+
+  const queue = ids.filter((id) => (indegree.get(id) ?? 0) === 0);
+  const order: string[] = [];
+
+  while (queue.length > 0) {
+    const id = queue.shift();
+    if (!id) {
+      break;
+    }
+
+    order.push(id);
+
+    for (const dependentId of dependents.get(id) ?? []) {
+      const nextIndegree = (indegree.get(dependentId) ?? 0) - 1;
+      indegree.set(dependentId, nextIndegree);
+      if (nextIndegree === 0) {
+        queue.push(dependentId);
+      }
+    }
+  }
+
+  return order;
+};
+
+export function useSvgPositioner(width: number, height: number) {
+  const [layout, setLayout] = useState<Record<string, SvgLayoutBox>>({});
+  const nodesRef = useRef(new Map<string, SVGGElement | null>());
+  const constraintsRef = useRef(new Map<string, PositionConstraints>());
   const canvas = useMemo(
     () => ({
       x: 0,
@@ -282,60 +265,113 @@ export function useSvgPositioner(width: number, height: number) {
     [height, width],
   );
 
-  const onMeasure = useCallback((id: string, localBox: SvgBox, resolvedBox: SvgBox) => {
-    setLocalBoxes((current) => {
-      if (areBoxesEqual(current[id], localBox)) {
-        return current;
-      }
-
-      return {
-        ...current,
-        [id]: localBox,
-      };
-    });
-
-    setResolvedBoxes((current) => {
-      if (areBoxesEqual(current[id], resolvedBox)) {
-        return current;
-      }
-
-      return {
-        ...current,
-        [id]: resolvedBox,
-      };
-    });
+  const registerNode = useCallback((id: string, node: SVGGElement | null) => {
+    nodesRef.current.set(id, node);
   }, []);
 
-  const anchor = (id: string, element: ReactNode, constraints: PositionConstraints) => {
-    const targets = collectConstraintTargets(constraints);
+  // 所有 anchor 在一次 layout effect 中测量，并按依赖拓扑顺序解析。
+  // 这样 station-point 链不会再每轮只前进一站，也不会因单个盒子更新重跑全部子 effect。
+  // 每次 commit 后统一测量；只有布局真正变化时才 setLayout。
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => {
+    const ids: string[] = [];
+    const localBoxes: Record<string, SvgBox> = {};
 
-    // Child components may call `anchor` in their render body. React Strict Mode
-    // double-invokes those children while reusing the parent's Map from one parent
-    // render, so a hard throw on duplicate ids blanks the whole tree.
-    if (!renderConstraintGraph.has(id)) {
-      renderConstraintGraph.set(id, targets);
-
-      const cyclePath = detectAnchorCycle(renderConstraintGraph, id);
-
-      if (cyclePath) {
-        throw new Error(`anchor() does not allow cyclic dependencies: ${cyclePath.join(' -> ')}`);
+    for (const [id, node] of nodesRef.current) {
+      if (!node) {
+        continue;
       }
+
+      const box = node.getBBox();
+      ids.push(id);
+      localBoxes[id] = {
+        x: box.x,
+        y: box.y,
+        width: box.width,
+        height: box.height,
+      };
     }
+
+    const dependencies = new Map<string, string[]>();
+    const indegree = new Map<string, number>();
+
+    for (const id of ids) {
+      indegree.set(id, 0);
+    }
+
+    for (const id of ids) {
+      const targets = collectConstraintTargets(constraintsRef.current.get(id) ?? {}).filter((target) =>
+        localBoxes[target] !== undefined,
+      );
+
+      dependencies.set(id, targets);
+      indegree.set(id, targets.length);
+    }
+
+    const order = getTopologicalOrder(ids, dependencies, indegree);
+    const resolvedBoxes: Record<string, SvgBox> = {};
+    const nextLayout: Record<string, SvgLayoutBox> = {};
+
+    for (const id of order) {
+      const local = localBoxes[id];
+      const constraints = constraintsRef.current.get(id) ?? {};
+      const targets = dependencies.get(id) ?? [];
+
+      if (!targets.every((target) => resolvedBoxes[target] !== undefined)) {
+        continue;
+      }
+
+      const { translateX, translateY } = computeTranslation(local, resolvedBoxes, canvas, constraints);
+      const resolved = {
+        x: local.x + translateX,
+        y: local.y + translateY,
+        width: local.width,
+        height: local.height,
+      };
+
+      resolvedBoxes[id] = resolved;
+      nextLayout[id] = { local, resolved };
+    }
+
+    if (import.meta.env.DEV && order.length !== ids.length) {
+      console.error('[svgPositioning] cyclic anchor dependencies; unresolved anchors stay hidden.');
+    }
+
+    setLayout((current) => {
+      const currentIds = Object.keys(current);
+      const nextIds = Object.keys(nextLayout);
+
+      if (currentIds.length !== nextIds.length) {
+        return nextLayout;
+      }
+
+      for (const id of nextIds) {
+        if (!areLayoutBoxesEqual(current[id], nextLayout[id])) {
+          return nextLayout;
+        }
+      }
+
+      return current;
+    });
+  });
+
+  const anchor = (id: string, element: ReactNode, constraints: PositionConstraints) => {
+    constraintsRef.current.set(id, constraints);
 
     return (
       <PositionedSvgElement
         key={id}
-        canvas={canvas}
-        constraints={constraints}
         id={id}
-        localBoxes={localBoxes}
-        onMeasure={onMeasure}
-        resolvedBoxes={resolvedBoxes}
+        layout={layout[id]}
+        registerNode={registerNode}
       >
         {element}
       </PositionedSvgElement>
     );
   };
 
-  return { anchor, position: anchor, resolvedBoxes };
+  return { anchor };
 }
+
+
+
