@@ -226,9 +226,10 @@
 - **操作**：放大页面到 150% 观察当前站卡片；导出该 SVG 后单独打开比对。
 - **预期**：
   - 卡片为深蓝色底（`#142966`）+ 白色中英文文字，圆角矩形，带一条与站点标记相连的竖向连接块。
+  - 连接块中轴与站点圆形中心对齐，横向偏差小于 0.5 SVG 用户单位；连接端落在站点圆心高度。
   - 卡片宽度随站名文本自适应，文本水平居中，中文在上、英文在下。
   - 预览内卡片与导出 SVG 中卡片位置、字号、颜色一致。
-- **失败时重点排查**：`src/components/RouteBadge.tsx`、`src/routeBadgeLayout.ts`（`currentCard` 的 `accent` / 内边距 / 连接块高度）。
+- **失败时重点排查**：`src/components/RouteBadge.tsx`、`src/badge/route/layout.ts`（`currentCard` 的 `accent` / 内边距 / 连接块高度）。
 
 ### D3 卡片上下交替与「反转首站上下」
 **验证方式：半自动**
@@ -250,7 +251,7 @@
   - 长中文/英文名通过压缩或字距调整落在卡片内，不溢出卡片边界、不被裁切。
   - 开启图标后，火车站/机场站名前出现对应图标，图标与文字基线对齐；关闭后图标消失。
   - SVG 中不出现文字重叠或图标压字。
-- **失败时重点排查**：`src/components/RouteBadge.tsx`（`CurrentStationCardTextBlock`、`RouteZhNameRow`）、`src/badgeTextCondense.ts`、`src/trainTypeLayout.ts`。
+- **失败时重点排查**：`src/components/RouteBadge.tsx`（`CurrentStationCardTextBlock`、`RouteZhNameRow`）、`src/badge/route/text.ts`、`src/badge/common/canvas.ts`。
 
 ---
 
@@ -782,7 +783,7 @@
   - 启用后内联出现提示「按站序从首站到末站排列各段；相邻段之间选择接续站。」、每段卡片（段号输入 + 接续站下拉）、「添加一段」按钮。
   - 段号失焦提交；接续站选择立即提交；段数为 3 段以上时最后一段出现「删除此段」，删除后恢复为 2 段且按钮消失。
   - 取消勾选：贯通配置清空，预览回到非贯通版式，第 3 步的「接续标志距离系数」字段消失。
-- **失败时重点排查**：`src/AppCarbon.tsx`（`setThroughEnabled`、`CarbonThroughRunningEditor`）、`src/throughRunning.ts`、`src/features/generatorSlice.ts`（`setThroughRunning`）。
+- **失败时重点排查**：`src/AppCarbon.tsx`（`setThroughEnabled`、`CarbonThroughRunningEditor`）、`src/features/throughRunning.ts`、`src/features/generatorSlice.ts`（`setThroughRunning`）。
 
 ### L5 非法贯通草稿不写入
 **验证方式：自动化**
@@ -793,7 +794,7 @@
   - 出现 `role="alert"` 的错误文案，说明具体原因。
   - 非法草稿只体现在输入框，不写入状态：预览维持上一次有效配置，不出现断裂/重叠版式。
   - 修正为合法值后错误消失并提交。
-- **失败时重点排查**：`src/throughRunning.ts`（`validateThroughRunning`）、`src/AppCarbon.tsx`（`commit` 的 error 分支）、`src/features/generatorSlice.ts`（`normalizeThroughRunning`）。
+- **失败时重点排查**：`src/features/throughRunning.ts`（`validateThroughRunning`）、`src/AppCarbon.tsx`（`commit` 的 error 分支）、`src/features/generatorSlice.ts`（`normalizeThroughRunning`）。
 
 ---
 
@@ -820,7 +821,7 @@
   - 预览画布尺寸变化（吊板长度变化），线路图版式按新画布重排。
   - 切换车型会按画布宽度差调整总长（数值可能随之改变），这属于预期联动；刷新后组合保持（自动存档）。
   - 车型切换可撤销。
-- **失败时重点排查**：`src/trainTypeLayout.ts`、`src/features/generatorSlice.ts`（`setTrainType`）、`src/AppCarbon.tsx`（车型 `Dropdown`）。
+- **失败时重点排查**：`src/badge/common/canvas.ts`、`src/features/generatorSlice.ts`（`setTrainType`）、`src/AppCarbon.tsx`（车型 `Dropdown`）。
 
 ### M3 接续标志距离系数
 **验证方式：半自动**
@@ -832,7 +833,7 @@
   - 合法正数按系数换算提交，预览中接续标志位置随之改变。
   - 非法值（`0`、非数字、负数）失焦后回填为当前有效系数，不写入状态。
   - 撤销可回退。
-- **失败时重点排查**：`src/AppCarbon.tsx`（`ThroughMarkerScaleField`、`formatThroughIconScale`）、`src/routeBadgeLayout.ts`（`DEFAULT_THROUGH_ICON_HEIGHT`）。
+- **失败时重点排查**：`src/AppCarbon.tsx`（`ThroughMarkerScaleField`、`formatThroughIconScale`）、`src/badge/route/layout.ts`（`DEFAULT_THROUGH_ICON_HEIGHT`）。
 
 ### M4 下载放大倍数（第 3 步入口）
 **验证方式：半自动**
@@ -938,7 +939,7 @@ C3、D4、E3、F6、F9、N2、N3。
 
 ### 17.4 与现有测试的关系
 
-仓库现有 Vitest 单测覆盖纯逻辑（`src/features/generatorSlice.test.ts`、`src/features/generatorImport.test.ts`、`src/stationListYaml.test.ts`、`src/throughRunning.test.ts`、`src/hooks/useDebouncedGeneratorField.test.ts`、`src/features/generatorUndoConfig.test.ts` 等），可作为「数据层」回归；本篇条目属 UI 层，需要额外引入端到端框架（当前仓库未配置 E2E）。
+仓库现有 Vitest 单测覆盖纯逻辑（`src/features/generatorSlice.test.ts`、`src/features/generatorImport.test.ts`、`src/stationListYaml.test.ts`、`src/features/throughRunning.test.ts`、`src/hooks/useDebouncedGeneratorField.test.ts`、`src/features/generatorUndoConfig.test.ts` 等），可作为「数据层」回归；本篇条目属 UI 层，需要额外引入端到端框架（当前仓库未配置 E2E）。
 
 ---
 
@@ -977,7 +978,7 @@ C3、D4、E3、F6、F9、N2、N3。
 | 生成状态与联动 | `src/features/generatorSlice.ts` |
 | 字体检测 | `src/fontSignature.ts` |
 | 导出与打印 | `src/badgeExport.ts`（`printSvgMarkup` 在 `src/AppCarbon.tsx`） |
-| 三张吊板 | `src/components/CurrentStationBadge.tsx`、`DirectionBadge.tsx`、`RouteBadge.tsx`、`src/routeBadgeLayout.ts`、`src/trainTypeLayout.ts` |
+| 三张吊板 | `src/components/CurrentStationBadge.tsx`、`DirectionBadge.tsx`、`RouteBadge.tsx`、`src/badge/route/layout.ts`、`src/badge/common/canvas.ts` |
 | 偏好与调色板 | `src/appPreferences.ts`、`src/njmetroLinePalette.ts`、`src/jianbanLineColors.ts` |
 
 ### 19.2 已知边界（验收时按此口径判定，不当成通过标准）

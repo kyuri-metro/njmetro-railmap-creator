@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement } from 'react';
+import { useCallback, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement } from 'react';
 import { getZhCondense } from '../badge/route/text';
 import type { TextCondenseConfig } from '../badge/common/text';
 import type { GeneratorState, StationItem, TransferLine } from '../features/generatorSlice';
@@ -365,8 +365,9 @@ const CurrentStationCardTextBlock = ({ showStationTypeIcons, station }: { showSt
   );
 };
 
-const CurrentStationCard = ({ placeAbove, showStationTypeIcons, station }: { placeAbove: boolean; showStationTypeIcons: boolean; station: StationItem }) => {
+const CurrentStationCard = ({ placeAbove, showStationTypeIcons, station, onMeasured }: { placeAbove: boolean; showStationTypeIcons: boolean; station: StationItem; onMeasured?: () => void }) => {
   const textMeasureRef = useRef<SVGGElement | null>(null);
+  const lastReportedBoxRef = useRef<{ x: number; y: number; width: number; height: number } | null>(null);
   const [textBox, setTextBox] = useState({ x: 0, y: 0, width: 182.5, height: 67 });
   const cardWidth = textBox.width + currentCardHorizontalPadding * 2;
   const cardHeight = textBox.height + currentCardTopPadding + currentCardBottomPadding;
@@ -385,19 +386,34 @@ const CurrentStationCard = ({ placeAbove, showStationTypeIcons, station }: { pla
 
 
     if (
-      textBox.x !== nextTextBox.x ||
-      textBox.y !== nextTextBox.y ||
-      textBox.width !== nextTextBox.width ||
-      textBox.height !== nextTextBox.height
+      textBox.x === nextTextBox.x &&
+      textBox.y === nextTextBox.y &&
+      textBox.width === nextTextBox.width &&
+      textBox.height === nextTextBox.height
     ) {
-      setTextBox({
-        x: nextTextBox.x,
-        y: nextTextBox.y,
-        width: nextTextBox.width,
-        height: nextTextBox.height,
-      });
+      return;
     }
-  }, [showStationTypeIcons, station.chName, station.enName, station.type, textBox]);
+
+    const nextBox = {
+      x: nextTextBox.x,
+      y: nextTextBox.y,
+      width: nextTextBox.width,
+      height: nextTextBox.height,
+    };
+    setTextBox(nextBox);
+
+    const lastBox = lastReportedBoxRef.current;
+    if (
+      !lastBox ||
+      lastBox.x !== nextBox.x ||
+      lastBox.y !== nextBox.y ||
+      lastBox.width !== nextBox.width ||
+      lastBox.height !== nextBox.height
+    ) {
+      lastReportedBoxRef.current = nextBox;
+      onMeasured?.();
+    }
+  }, [showStationTypeIcons, station.chName, station.enName, station.type, textBox, onMeasured]);
 
   return (
     <g>
@@ -450,6 +466,7 @@ type RouteStationRowProps = Readonly<{
   flipFirstStationVertical: boolean;
   transferIconSymbolId: string;
   getTransferStationIconColor: (index: number) => string;
+  onCurrentCardMeasured: () => void;
   anchor: ReturnType<typeof useSvgPositioner>['anchor'];
 }>;
 
@@ -468,6 +485,7 @@ const RouteStationRow = ({
   flipFirstStationVertical,
   transferIconSymbolId,
   getTransferStationIconColor,
+  onCurrentCardMeasured,
   anchor,
 }: RouteStationRowProps) => {
   const isCurrent = index === safeCurrentIndex;
@@ -484,7 +502,12 @@ const RouteStationRow = ({
   const labelAnchor = isCurrent
     ? anchor(
         `current-station-card-${index}`,
-        <CurrentStationCard placeAbove={placeAbove} showStationTypeIcons={showStationTypeIcons} station={station} />,
+        <CurrentStationCard
+          placeAbove={placeAbove}
+          showStationTypeIcons={showStationTypeIcons}
+          station={station}
+          onMeasured={onCurrentCardMeasured}
+        />,
         {
           centerX: { to: stationPointId, offset: 0 },
           ...(placeAbove
@@ -563,7 +586,12 @@ export function RouteBadge({ data }: RouteBadgeProps) {
     throughRunning,
   } = data;
   const { route: width, height } = getCanvasSizes(trainType);
-  const { anchor } = useSvgPositioner(width, height, data);
+  const [layoutRevision, setLayoutRevision] = useState(0);
+  const handleCurrentCardMeasured = useCallback(() => {
+    setLayoutRevision((value) => value + 1);
+  }, []);
+  const layoutKey = useMemo(() => ({ data, layoutRevision }), [data, layoutRevision]);
+  const { anchor } = useSvgPositioner(width, height, layoutKey);
   const debugCase = getDebugCase();
   const transferIconSymbolId = useId().replaceAll(':', '');
   const currentIndex = stnList.findIndex((station) => station.id === currentStnId);
@@ -713,6 +741,7 @@ export function RouteBadge({ data }: RouteBadgeProps) {
           flipFirstStationVertical={flipFirstStationVertical}
           transferIconSymbolId={transferIconSymbolId}
           getTransferStationIconColor={getTransferStationIconColor}
+          onCurrentCardMeasured={handleCurrentCardMeasured}
           anchor={anchor}
         />
       ))}
