@@ -1,27 +1,27 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('./measureBadgeText', () => ({
+vi.mock('./measure', () => ({
   measureDirectionNextLabelWidth: vi.fn(() => 100),
   measureDirectionStationEnWidth: vi.fn(),
   measureDirectionStationZhWidth: vi.fn(),
   measureDirectionToLabelWidth: vi.fn(() => 120),
 }));
 
-vi.mock('./badge/common/lineId', () => ({
+vi.mock('../common/lineId', () => ({
   getLineIdBadgeWidth: vi.fn(() => 280),
 }));
 
-vi.mock('./directionCondenseDebug', () => ({
+vi.mock('./debug', () => ({
   logDirectionCondenseSnapshot: vi.fn(),
 }));
 
-import { getLineIdBadgeWidth } from './badge/common/lineId';
-import { resolveDirectionCondense } from './directionBadgeCondense';
+import { getLineIdBadgeWidth } from '../common/lineId';
+import { resolveDirectionCondense } from './fit';
 import {
   measureDirectionStationEnWidth,
   measureDirectionStationZhWidth,
-} from './measureBadgeText';
-import { getBadgeCanvasSizes } from './badge/common/canvas';
+} from './measure';
+import { getBadgeCanvasSizes } from '../common/canvas';
 
 const aDirectionCanvasWidth = getBadgeCanvasSizes('a').direction;
 

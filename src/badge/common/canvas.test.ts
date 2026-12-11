@@ -44,7 +44,7 @@ describe('trainTypeLayout', () => {
   });
 
   it('feeds A-type layout reference canvases', async () => {
-    const { directionBadgeCanvas } = await import('../../directionBadgeLayout');
+    const { directionBadgeCanvas } = await import('../direction/layout');
     const { routeBadgeCanvas } = await import('../../routeBadgeLayout');
     const a = getBadgeCanvasSizes('a');
 
@@ -52,6 +52,7 @@ describe('trainTypeLayout', () => {
     expect(routeBadgeCanvas).toEqual({ width: a.route, height: a.height });
   });
 });
+
 
 
 

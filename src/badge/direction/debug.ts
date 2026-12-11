@@ -1,5 +1,5 @@
-import type { DirectionLayoutConstraintSnapshot } from './directionBadgeLayout';
-import type { DirectionCondenseMove, DirectionCondenseState, DirectionLineKey } from './badgeTextCondense';
+import type { DirectionLayoutConstraintSnapshot } from './layout';
+import type { DirectionCondenseMove, DirectionCondenseState, DirectionLineKey } from './text';
 
 const DEBUG_PREFIX = '[direction-condense]';
 

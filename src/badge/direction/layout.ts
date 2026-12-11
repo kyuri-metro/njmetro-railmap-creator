@@ -1,5 +1,5 @@
-import { getLineIdBadgeWidth } from './badge/common/lineId';
-import { getBadgeCanvasSizes } from './badge/common/canvas';
+import { getLineIdBadgeWidth } from '../common/lineId';
+import { getBadgeCanvasSizes } from '../common/canvas';
 
 const aTypeBadgeCanvas = getBadgeCanvasSizes('a');
 

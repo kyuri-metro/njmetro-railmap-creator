@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactElement } from 'react';
-import { getDirectionStationCondenseFromTier } from '../badgeTextCondense';
-import { resolveDirectionCondense } from '../directionBadgeCondense';
+import { getDirectionStationCondenseFromTier } from '../badge/direction/text';
+import { resolveDirectionCondense } from '../badge/direction/fit';
 import {
   directionBadgeAnchors,
   directionBadgeArrow,
@@ -13,7 +13,7 @@ import {
   directionBadgeStationNameTextLayout,
   directionBadgeTerminusLayout,
   type DirectionBadgeStackedTextLayout,
-} from '../directionBadgeLayout';
+} from '../badge/direction/layout';
 import type { GeneratorState } from '../features/generatorSlice';
 import { sansLatinFontStack, sansZhFontStack } from '../badge/common/fonts';
 import { getBadgeCanvasSizes } from '../badge/common/canvas';
@@ -423,4 +423,5 @@ export function DirectionBadge({ data }: DirectionBadgeProps) {
     </svg>,
   );
 }
+
 

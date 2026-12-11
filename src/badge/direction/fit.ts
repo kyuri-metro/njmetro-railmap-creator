@@ -6,8 +6,8 @@ import {
   type DirectionCondenseMove,
   type DirectionCondenseState,
   type DirectionLineKey,
-} from './badgeTextCondense';
-import { logDirectionCondenseSnapshot } from './directionCondenseDebug';
+} from './text';
+import { logDirectionCondenseSnapshot } from './debug';
 import {
   directionBadgeLineBadgeHeight,
   directionBadgeNextSectionGap,
@@ -15,14 +15,14 @@ import {
   directionBadgeStationNameDefaultLetterSpacing,
   getDirectionSectionMaxTotalWidthForLineId,
   type DirectionLayoutConstraintSnapshot,
-} from './directionBadgeLayout';
-import { getLineIdBadgeWidth } from './badge/common/lineId';
+} from './layout';
+import { getLineIdBadgeWidth } from '../common/lineId';
 import {
   measureDirectionNextLabelWidth,
   measureDirectionStationEnWidth,
   measureDirectionStationZhWidth,
   measureDirectionToLabelWidth,
-} from './measureBadgeText';
+} from './measure';
 
 export const directionBadgeDefaultLetterSpacing = directionBadgeStationNameDefaultLetterSpacing;
 

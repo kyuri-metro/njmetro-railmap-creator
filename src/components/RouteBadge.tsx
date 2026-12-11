@@ -3,7 +3,7 @@ import { getRouteZhNameCondense, type BadgeTextCondenseConfig } from '../badgeTe
 import type { GeneratorState, StationItem, TransferLine } from '../features/generatorSlice';
 import { njmetroDingsFontStack, sansLatinFontStack, sansZhFontStack } from '../badge/common/fonts';
 import { getLineIdBadgeWidth } from '../badge/common/lineId';
-import { measureBadgeTextWidth } from '../measureBadgeText';
+import { measureBadgeTextWidth } from '../badge/common/measureText';
 import {
   routeBadgeCurrentCard,
   routeBadgeDirectionArrow,

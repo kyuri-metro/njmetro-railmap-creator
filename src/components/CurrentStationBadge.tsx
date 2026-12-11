@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
-import { getCurrentStationBadgeEnCondense, getCurrentStationBadgeZhCondense } from '../badgeTextCondense';
+import { getCurrentStationBadgeEnCondense, getCurrentStationBadgeZhCondense } from '../badge/current/text';
+import { enText, stripe, zhText } from '../badge/current/layout';
 import type { GeneratorState } from '../features/generatorSlice';
 import { sansLatinFontStack, sansZhFontStack } from '../badge/common/fonts';
 import { getBadgeCanvasSizes } from '../badge/common/canvas';
@@ -34,26 +35,26 @@ export function CurrentStationBadge({ data }: CurrentStationBadgeProps) {
   return (
     <svg viewBox={`0 0 ${width} ${height}`} className="badge-svg" role="img" aria-label="当前站贴纸">
       <rect x="0" y="0" width={width} height={height} fill="#ffffff" />
-      <rect x="0" y="642.5" width={width} height="157.5" fill={idColor} />
+      <rect x="0" y={stripe.y} width={width} height={stripe.height} fill={idColor} />
 
-      <g transform={`translate(${width / 2} 336)`}>
+      <g transform={`translate(${width / 2} ${zhText.baselineY})`}>
         <text
           x="0"
           y="0"
           textAnchor="middle"
-          fontSize="246px"
+          fontSize={`${zhText.fontSize}px`}
           style={zhTextStyle(zhCondense.letterSpacing)}
           transform={zhCondense.transform}
         >
           {safeStation.chName}
         </text>
       </g>
-      <g transform={`translate(${width / 2} 508.5)`}>
+      <g transform={`translate(${width / 2} ${enText.baselineY})`}>
         <text
           x="0"
           y="0"
           textAnchor="middle"
-          fontSize="117px"
+          fontSize={`${enText.fontSize}px`}
           style={enTextStyle(enCondense.letterSpacing)}
           transform={enCondense.transform}
         >
@@ -63,5 +64,6 @@ export function CurrentStationBadge({ data }: CurrentStationBadgeProps) {
     </svg>
   );
 }
+
 
 
