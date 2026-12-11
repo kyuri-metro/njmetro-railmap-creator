@@ -7,11 +7,22 @@
 
 > 以下部分内容由 LLM 自动生成，仅供参考
 
-## [Unreleased]
+## [0.5.0] - 2026-12-11
 
-相对 [0.4.2]：贯通运营（through-running）数据、线路图 / 方向标绘制与编辑入口；站名上下翻转与直通图标竖直高度可调。
+相对 [0.4.2]：编辑器迁移到 Carbon Design System；自动保存改为单槽工作区；贯通运营与直通线路图继续保留。
+
+### Breaking
+
+- 编辑器界面重写为 Carbon Design System（`@carbon/react` + `@carbon/ibm-products`），旧版组件、弹层与交互不再保留。
+- 旧版定时自动保存列表（`njmetro-railmap-autosave-entries`）不再出现在界面中；0.5.0 不会自动导入旧快照，旧键保留在原设备上。
 
 ### Added
+
+- Carbon 版顶栏、Tabs、站点表、表单、侧栏、弹层与通知组件。
+- 单槽工作区自动保存：`njmetro-railmap-current-workspace-v1`，编辑后约 200ms 写入，`pagehide` 时再落盘一次。
+- 损坏工作区 / 吊板布局异常的诊断弹层；可下载包含 `reason`、原始内容和当前状态的 JSON，便于提交 GitHub issue。
+- 设置菜单与移动端设置中的「下载旧版自动保存存档」；导出包含旧版 YAML 快照与设置的 ZIP。
+- 空站点列表显示「暂无站点。使用以下按钮添加第一个站点」，并提供空心「添加第一个站点」按钮。
 
 - 贯通运营：`throughRunning`（`segments[]` + `joinStationIds[]`，N≥2 段）写入 Generator 状态与 Kyuri naive YAML（`throughRunning` 作为可选字段，仍为 `version: 3`）；反转站序时同步反转分段；删除接续站时将 join 迁到邻站。
 - 线路图：段端「线号块 + 渐隐 chevron」、接续站双块、底色条贯通说明文案；启用贯通时运行线与方向箭头相对默认中心下移（对照 6–S1 模板）。
@@ -24,12 +35,22 @@
 
 ### Changed
 
+- SVG 布局改为一次批量测量 + 拓扑排序，避免站点链逐轮推进与无关重渲染重复 `getBBox`。
+- 旧版主题/偏好键保留；新主题由 `index.html` 首屏 bootstrap 与 `useThemeMode` 统一维护。
 - 贯通说明文案中每条线均写完整「x号线」（含「乘坐…无需下车换乘」后缀）。
 - 「按线路填充站点」现有线网截止时间由 2026.6 改为 **2026.10**。
 
 ### Fixed
 
+- 损坏的工作区 JSON 不再被静默吞掉并覆盖；解析失败时保留原始内容备份并允许下载诊断文件。
+- 吊板缺失 target 或依赖环不再以 translate 0 静默显示；相关节点隐藏并提示用户。
+- 空站点表改为「暂无站点。使用以下按钮添加第一个站点」，并增加可操作的「添加第一个站点」按钮。
 - 修正由 bili_7192136356 (bid: 103290368) 发现的若干处笔误，在此表示感谢。
+
+### Migration
+
+- 0.5.0 不自动导入旧版定时自动保存。需要旧快照时，使用「设置 → 下载旧版自动保存存档」，解压后在新版中逐个导入 YAML。
+- 旧版 `njmetro-railmap-autosave-settings` / `autosave-entries` 不会被删除，便于回滚或人工恢复。
 
 ## [0.4.2] - 2026-09-25
 
@@ -278,7 +299,8 @@
 - 部署至 Cloudflare Pages（[njmetro-railmap-creator.umamichi.moe](https://njmetro-railmap-creator.umamichi.moe/)）。
 - 基于 [@umamichi-ui/common-css](https://www.npmjs.com/package/@umamichi-ui/common-css) 的界面样式与弹层交互。
 
-[Unreleased]: https://github.com/kyuri-metro/njmetro-railmap-creator/compare/v0.4.2...HEAD
+[Unreleased]: https://github.com/kyuri-metro/njmetro-railmap-creator/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/kyuri-metro/njmetro-railmap-creator/compare/v0.4.2...v0.5.0
 [0.4.2]: https://github.com/kyuri-metro/njmetro-railmap-creator/compare/v0.4.1...v0.4.2
 [0.4.1]: https://github.com/kyuri-metro/njmetro-railmap-creator/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/kyuri-metro/njmetro-railmap-creator/compare/v0.3.0...v0.4.0
