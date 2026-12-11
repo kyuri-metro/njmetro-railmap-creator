@@ -142,7 +142,7 @@ export const backupPersistedWorkspaceRaw = (raw: string) => {
   try {
     window.localStorage.setItem(WORKSPACE_BACKUP_KEY, raw);
   } catch {
-    // 备份失败时仍允许用户通过当前对话框下载原始内容。
+    // 备份失败时仍允许用户通过当前诊断弹层下载原始内容。
   }
 };
 
@@ -155,7 +155,7 @@ export const writePersistedWorkspace = (state: GeneratorState) => {
     const payload: StoredWorkspace = { version: 1, state };
     window.localStorage.setItem(WORKSPACE_KEY, JSON.stringify(payload));
   } catch {
-    // localStorage 可能被禁用或已满；自动持久化失败不应打断编辑。
+    // 自动保存失败不应阻断当前编辑。
   }
 };
 

@@ -58,7 +58,7 @@ const getStationTypeIcon = (type: StationItem['type']) => {
 
 const routeZhNameFontSize = 51;
 
-/** 从 `scale(sx, 1)` 取出水平缩放；无 transform 时为 1。 */
+/** 从 `scale(sx, 1)` 提取水平缩放；无 transform 时为 1。 */
 const routeZhNameScaleX = (transform: string | undefined): number => {
   if (!transform) {
     return 1;
@@ -69,10 +69,7 @@ const routeZhNameScaleX = (transform: string | undefined): number => {
   return Number.isFinite(scaleX) && scaleX > 0 ? scaleX : 1;
 };
 
-/**
- * 线路图中文站名行：有站类型图标且站名被水平压缩时，把图标拆出测宽居中，
- * 避免 dings 图标与汉字一起被 scaleX 压扁。
- */
+/** 站名被水平压缩时，图标单独测宽居中，避免与汉字一起被 scaleX 压扁。 */
 const RouteZhNameRow = ({
   chName,
   condense,
@@ -182,7 +179,6 @@ const EndStationMarker = ({ fill }: { fill: string }) => (
 
 const StationMarker = () => <circle cx="0" cy="0" r={smallStationRadius} fill="#ffffff" />;
 
-/** 水平 1:2 胶囊：短轴 h = 圆直径，中间正方形边长 a = h，总宽 2h。 */
 const CapsuleStationMarker = () => {
   const h = smallStationRadius * 2;
   return <rect x={-h} y={-h / 2} width={2 * h} height={h} rx={h / 2} ry={h / 2} fill="#ffffff" />;
@@ -481,7 +477,7 @@ const RouteStationRow = ({
   const transferIconAnchorId = `station-transfer-icon-${index}`;
   const useCapsule =
     useCapsuleTransferMarkers && station.transfer.length > 0 && !isCurrent && !isEndpoint;
-  // 胶囊内图标 rotate(90) 后视觉宽度 = 未旋转高度；固定为 32（SVG 用户单位）。
+  // 图标旋转 90° 后视觉宽度等于原高度，按 32 用户单位占位。
   const transferIconHeight = useCapsule ? 32 : getTransferCircleDiameter(isCurrent, isEndpoint) * 0.8;
 
   const labelAnchor = isCurrent

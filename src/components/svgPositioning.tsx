@@ -307,8 +307,7 @@ export function useSvgPositioner(width: number, height: number, layoutKey: unkno
     }, 0);
   }, []);
 
-  // 所有 anchor 在一次 layout effect 中测量，并按依赖拓扑顺序解析。
-  // layoutKey 由调用方提供，只会随内容/画布变化，显示尺寸变化不会触发重测。
+  // 单次 layout effect 内完成测量和拓扑排序；layoutKey 只随内容或画布变化。
   useLayoutEffect(() => {
     const ids: string[] = [];
     const localBoxes: Record<string, SvgBox> = {};
@@ -353,7 +352,7 @@ export function useSvgPositioner(width: number, height: number, layoutKey: unkno
 
       const targets = dependencies.get(id) ?? [];
 
-      // 缺失 target 的下游锚点也不能解析；保留这一条真实运行态保护。
+      // 缺失 target 的下游锚点无法解析。
       if (targets.some((target) => resolvedBoxes[target] === undefined)) {
         continue;
       }

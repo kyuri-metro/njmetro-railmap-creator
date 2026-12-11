@@ -16,7 +16,6 @@ export type UseIframeToolMessagesOptions = {
   onMessage: (data: IframeToolMessage, context: { origin: string; event: MessageEvent }) => void;
 };
 
-/** 监听指定 origin + source 的 iframe postMessage。 */
 export function useIframeToolMessages({
   open,
   baseUrl,

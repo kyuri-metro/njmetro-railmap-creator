@@ -3,7 +3,7 @@ import type { StationItem } from './features/generatorSlice';
 export type SegmentTransferFlipHint = Readonly<{
   showHint: true;
   stationIndex: number;
-  /** 切换「反转首站上下」到此值可消除全部此类冲突 */
+  
   suggestFlipTo: boolean;
 }> | Readonly<{
   showHint: false;
@@ -12,7 +12,6 @@ export type SegmentTransferFlipHint = Readonly<{
 const placeAbove = (index: number, flipFirstStationVertical: boolean): boolean =>
   (index % 2 === 0) !== flipFirstStationVertical;
 
-/** 分段端点 + 站名朝上 + 有换乘 → 分段指示与换乘线号条重叠的站 index（升序） */
 const listSegmentTransferLabelConflicts = (
   stations: readonly StationItem[],
   flipFirstStationVertical: boolean,
@@ -32,10 +31,6 @@ const listSegmentTransferLabelConflicts = (
   return conflicts;
 };
 
-/**
- * 当勾选/取消「反转首站上下」能消除线路图中全部「分段端点 + 站名朝上 + 有换乘」冲突时，
- * 返回应在首次冲突站显示的提示。
- */
 export const resolveSegmentTransferFlipHint = (
   stations: readonly StationItem[],
   flipFirstStationVertical: boolean,

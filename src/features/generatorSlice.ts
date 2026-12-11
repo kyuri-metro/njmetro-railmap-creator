@@ -113,7 +113,6 @@ export const getDefaultGeneratorState = (): GeneratorState => ({
   throughRunning: null,
 });
 
-/** 空白线路图：默认生成参数，站点列表为空。 */
 export const getEmptyGeneratorState = (): GeneratorState => ({
   stnList: [],
   currentStnId: '',
@@ -138,7 +137,7 @@ const fallbackCurrentId = (stations: StationItem[], currentId: string) => {
   return stations[0]?.id ?? '';
 };
 
-/** Keep a preferred station id when still present; otherwise first station (or ''). */
+/** 优先保留仍存在的当前站，否则回退首站；空列表返回空字符串。 */
 export const resolvePreferredCurrentStationId = fallbackCurrentId;
 
 const generatorSlice = createSlice({

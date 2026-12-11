@@ -1,9 +1,8 @@
 import type { TrainType } from './trainTypeLayout';
 
 /**
- * 南京地铁线号 → 车型。
- * 编组来源：[南京地铁 - 维基百科](https://zh.wikipedia.org/wiki/%E5%8D%97%E4%BA%AC%E5%9C%B0%E9%93%81)；
- * 市域 A/B 映射为 A/B；7 号线、S2 为 B 型长线路图；16/18 编组待定（不映射）。
+ * 南京地铁线号到车型。来源：https://zh.wikipedia.org/wiki/南京地铁
+ * 市域 A/B 映射为 A/B；7 号线、S2 使用 B 型长线路图；16/18 编组待定。
  */
 
 export type LineTrainTypeLookup =

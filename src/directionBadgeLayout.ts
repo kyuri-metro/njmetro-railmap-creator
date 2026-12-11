@@ -1,8 +1,6 @@
 import { getLineIdBadgeWidth } from './lineIdBadgeMetrics';
 import { getBadgeCanvasSizes } from './trainTypeLayout';
 
-/** 方向吊板 A 型几何规格（版式常量以该 viewBox 为基准；运行时宽见 `getBadgeCanvasSizes().direction`）。 */
-
 const aTypeBadgeCanvas = getBadgeCanvasSizes('a');
 
 export const directionBadgeCanvas = {
@@ -64,7 +62,6 @@ export const directionBadgeStationNameText = {
   enFontSize: 82.5,
 } as const;
 
-/** 站名 tier 0 默认字距（to / next 各中英一行）。 */
 export const directionBadgeStationNameDefaultLetterSpacing = {
   toZh: 11,
   toEn: 2,

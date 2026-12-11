@@ -3,7 +3,6 @@ import {
   type NjMetroLineId,
 } from '@kyuri-metro/njmetro-line-id-block-svg-generator';
 
-/** 与 @kyuri-metro/njmetro-line-id-block-svg-generator 支持的线路号一致（含 mn：20–99） */
 export const resolveLineNumber = (lineId: string): NjMetroLineId | null => {
   const normalized = lineId.trim().toUpperCase();
 

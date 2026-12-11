@@ -2,7 +2,6 @@ import { startTransition, useEffect, useRef, useState } from 'react';
 
 export const CONTROL_DEBOUNCE_MS = 160;
 
-/** 草稿已由 transformInput 过滤为纯数字串；空串按 0。 */
 export const parseTotalLengthDraft = (raw: string) => Number(raw);
 
 export const normalizeLineIdDraft = (raw: string) => raw.trim().toUpperCase();

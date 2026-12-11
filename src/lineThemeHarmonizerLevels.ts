@@ -1,4 +1,4 @@
-/** Harmonizer color levels (P3 + even chroma caps). See https://harmonizer.evilmartians.com/ */
+
 export type HarmonizerRefBackground = 'black' | 'white';
 
 export type HarmonizerThemeLevel = 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900;

@@ -1,7 +1,4 @@
-/**
- * 简办动态演示线网内置站点。有不确定性；请以官方最终公布为准。
- * 详见 docs/builtin-jianban-attribution.md（BV1Bw41127DF）。
- */
+/** 简办演示线网内置站点；最终以官方公布为准。来源见 docs/builtin-jianban-attribution.md。 */
 import { resolveJianbanLineBackgroundColor, resolveJianbanLineForegroundColor } from './jianbanLineColors';
 import builtinJianbanStationSeeds from './data/builtin-jianban-stations.json';
 import { createBuiltinStationSeedRuntime } from './builtinStationSeedRuntime';

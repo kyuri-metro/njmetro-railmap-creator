@@ -4,7 +4,7 @@ import sixS1ExpressYaml from '../docs/6-s1 express/6-s1.yml?raw';
 export type BuiltinOpenedYamlPreset = Readonly<{
   id: string;
   label: string;
-  /** 菜单色块所用线路号（走南京地铁色板） */
+  
   swatchLineId: string;
   yaml: string;
 }>;

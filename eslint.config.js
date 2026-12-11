@@ -31,8 +31,7 @@ export default tseslint.config(
     },
     rules: {
       ...reactHooks.configs.recommended.rules,
-      // Keep classic hooks enforcement; compiler-oriented rules fight established
-      // patterns (ref sync during render, reset form state when a dialog opens).
+      // 保留经典 hooks 规则；compiler 规则与现有 render 期 ref 同步等模式冲突。
       'react-hooks/set-state-in-effect': 'off',
       'react-hooks/refs': 'off',
       'react-hooks/immutability': 'off',

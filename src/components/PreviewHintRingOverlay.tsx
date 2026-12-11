@@ -13,7 +13,6 @@ type PreviewHintRingOverlayProps = Readonly<{
   children: ReactNode;
 }>;
 
-/** 预览用 HTML 提示圆环：Carbon Popover 负责浮窗定位、关闭与键盘交互。 */
 export function PreviewHintRingOverlay({
   viewWidth,
   viewHeight,

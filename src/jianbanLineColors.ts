@@ -19,7 +19,6 @@ const getJianbanUnofficialLineForegroundColor = (lineIdRaw: string): string | nu
   return jianbanUnofficialLineColors[lineId]?.foreground ?? null;
 };
 
-/** 简办站点烘焙 / 按简办线路填充时的配色：先已开通线网官方色，再简办虚拟参考色。 */
 export const resolveJianbanLineBackgroundColor = (lineId: string): string | null =>
   getNjmetroLineBackgroundColor(lineId) ?? getJianbanUnofficialLineBackgroundColor(lineId);
 

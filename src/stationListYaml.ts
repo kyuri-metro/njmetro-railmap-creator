@@ -11,7 +11,6 @@ const V1_MIGRATE_DEFAULT_TEXT_COLOR = '#ffffff';
 /** Kyuri naive 3.0 文档 schema（与 kyuri-naive-from-and-to-rmg 一致；导出用 https） */
 const KYURI_NAIVE_SCHEMA = 'https://umamichi.moe/2026/kyuri-naive';
 
-/** 将历史明文协议标识规范为 https，避免源码中保留 http 字面量。 */
 const canonicalizeSchemaUri = (raw: string) => raw.trim().replace(/^http:\/\//i, 'https://');
 
 export type NjMetroSettingsYaml = {
@@ -93,10 +92,7 @@ const parseYamlDocumentVersion = (raw: unknown): 1 | 2 | 3 | null => {
   return null;
 };
 
-/**
- * version 1 文档不包含 `lineIdTextColor`、换乘 `textColor` 的语义；导入后统一按 v2 形状写入白色（`#ffffff`）。
- * 调用方传入的上述字段（若存在）一律忽略。
- */
+/** version 1 不含 lineIdTextColor 与换乘 textColor 语义，导入时统一使用白色。 */
 export function migrateRailmapYamlV1ToV2(data: RailmapYamlImport): RailmapYamlImport {
   return {
     ...data,
@@ -304,7 +300,7 @@ const mergeNjMetroSettings = (raw: unknown, fb: GeneratorState): NjMetroSettings
 
   const currentStnId = typeof o.currentStnId === 'string' ? o.currentStnId : fb.currentStnId;
 
-  // 旧版 YAML 不存在的外观选项：缺省保持旧版外观，不继承当前编辑器状态。
+  // 文档未包含的外观项保持默认，不继承编辑器当前状态。
   const showStationTypeIcons = typeof o.showStationTypeIcons === 'boolean' ? o.showStationTypeIcons : false;
   const useCapsuleTransferMarkers =
     typeof o.useCapsuleTransferMarkers === 'boolean' ? o.useCapsuleTransferMarkers : false;
@@ -348,7 +344,7 @@ const mergeNjMetroSettingsV3Partial = (
     totalLength = Math.max(0, Math.trunc(o.totalLength));
   }
 
-  // 旧版 YAML 不存在的外观选项：缺省保持旧版外观，不继承当前编辑器状态。
+  // 文档未包含的外观项保持默认，不继承编辑器当前状态。
   const showStationTypeIcons = typeof o.showStationTypeIcons === 'boolean' ? o.showStationTypeIcons : false;
   const useCapsuleTransferMarkers =
     typeof o.useCapsuleTransferMarkers === 'boolean' ? o.useCapsuleTransferMarkers : false;

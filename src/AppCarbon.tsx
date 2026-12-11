@@ -198,14 +198,10 @@ import {
 import { validateThroughRunning, type ThroughRunningConfig, type ThroughRunningSegment } from './throughRunning';
 import { store, UndoActionCreators } from './store';
 
-/**
- * 与旧 `FillStationsByLineMenu` 的公开联合类型一致。
- * Carbon 入口不再 import 该组件（它依赖旧的 FloatingMenu）；类型已移到 features。
- */
 const docsReferenceUrl = 'https://github.com/kyuri-metro/njmetro-railmap-creator/tree/main/docs';
 const appVersion = packageJson.version;
 
-/** 关闭动画结束后的补偿时长：Carbon 没有 `onExited`，用它模拟“卸载后清空状态”。 */
+// Carbon 不提供 onExited；延迟卸载以等待关闭动画结束。
 const CARBON_DIALOG_EXIT_MS = 320;
 
 const fallbackFontDetectionResults: FontDetectionResult[] = Object.entries(targetFontSignatures).map(
@@ -249,10 +245,8 @@ const isEditingTextTarget = (target: EventTarget | null) => {
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * 弹层适配层
- * ----------------------------------------------------------------------------------------------- */
 
+// Esc、焦点陷阱和滚动锁由 Carbon ComposedModal 负责；本项目不把弹层接入浏览器 history。
 type CarbonDialogProps = Readonly<{
   id: string;
   open: boolean;
@@ -266,20 +260,11 @@ type CarbonDialogProps = Readonly<{
   selectorPrimaryFocus?: string;
   preventCloseOnClickOutside?: boolean;
   hasScrollingContent?: boolean;
-  /** 头部关闭按钮的可访问名（默认「关闭」）。 */
   closeIconDescription?: string;
   children: ReactNode;
   footer?: ReactNode;
 }>;
 
-/**
- * Carbon 弹层适配层（不依赖任何 overlay 栈）：
- * - Esc、焦点陷阱、body 滚动锁由 Carbon `ComposedModal` 负责；
- * - **不集成浏览器 history**：按 2026-11-17 的决定放弃“返回键关闭弹层”，
- *   关闭只走 Esc / 关闭按钮 / 操作按钮；返回键会走浏览器自身历史；
- * - 用一次性 `setTimeout` 模拟 `onExited`（Carbon 无该回调），供“关闭后清空 modalState”使用；
- * - `initialFocusRef` 语义改为 Carbon 的 `selectorPrimaryFocus`（目标元素加 `data-modal-primary-focus`）。
- */
 const CarbonDialog = ({
   id,
   open,
@@ -392,9 +377,6 @@ const CarbonConfirmDialog = ({
   </CarbonDialog>
 );
 
-/* -------------------------------------------------------------------------------------------------
- * 字体检测（§8.4：无翻转，三项信息默认同时可见）
- * ----------------------------------------------------------------------------------------------- */
 
 type FontDetectionListProps = Readonly<{
   results: FontDetectionResult[];
@@ -440,9 +422,6 @@ const FontDetectionList = ({ results, detectionState }: FontDetectionListProps) 
   </div>
 );
 
-/* -------------------------------------------------------------------------------------------------
- * 顶栏（T01–T16）
- * ----------------------------------------------------------------------------------------------- */
 
 type CarbonTopbarProps = Readonly<{
   canUndo: boolean;
@@ -503,7 +482,6 @@ const CarbonTopbar = ({
         ? '字体检测：有异常'
         : '字体检测：正常';
 
-  // 跨断点收敛：>768px 时“更多”面板自动关闭（T15）。
   useEffect(() => {
     const mediaQuery = window.matchMedia('(max-width: 768px)');
 
@@ -892,18 +870,12 @@ const CarbonTopbar = ({
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * 说明 / 待办（S01–S03）
- * ----------------------------------------------------------------------------------------------- */
 
 export type AppCarbonProps = Readonly<{
   themeMode: ThemeMode;
   onToggleTheme: () => void;
 }>;
 
-/* -------------------------------------------------------------------------------------------------
- * 生成设置（G01–G11）
- * ----------------------------------------------------------------------------------------------- */
 
 type LineColorFieldProps = Readonly<{
   id: string;
@@ -949,7 +921,7 @@ const rememberRecentColor = (color: string) => {
     const next = [color, ...readRecentColors().filter((value) => value.toLowerCase() !== color.toLowerCase())].slice(0, 8);
     window.localStorage.setItem(RECENT_COLORS_KEY, JSON.stringify(next));
   } catch {
-    // localStorage 不可用时忽略；颜色选择本身仍然有效。
+    // 最近颜色只是便利功能，存储失败不影响取色。
   }
 };
 
@@ -1114,12 +1086,6 @@ type CarbonThroughRunningEditorProps = Readonly<{
   onCommit: (value: ThroughRunningConfig) => void;
 }>;
 
-/**
- * 贯通运营的渐进式内联编辑器（替代原弹层）：
- * - 勾选启用后直接显示在设置区；
- * - 文本输入在 blur 时提交，Select/增删段立即提交；
- * - 非法草稿只显示错误，不写入 Redux（预览保持上一次有效配置）。
- */
 const CarbonThroughRunningEditor = ({ stations, value, onCommit }: CarbonThroughRunningEditorProps) => {
   const idBase = useId().replace(/:/g, '');
   const [draft, setDraft] = useState<ThroughRunningConfig>(value);
@@ -1338,10 +1304,7 @@ type TotalLengthFieldProps = Readonly<{
   onCommit: (value: string) => void;
 }>;
 
-/**
- * 使用 Carbon Slider 自带的数字输入框，滑块和输入框共享 Carbon 内部状态。
- * 交互期间只记录最新值，释放/keyup/失焦时才写回 debounced generator。
- */
+// 滑块与数字输入共享 Carbon 内部状态；只在释放、按键或失焦时提交。
 const TotalLengthField = ({ id, value, onCommit }: TotalLengthFieldProps) => {
   const latestValueRef = useRef(value);
 
@@ -1679,9 +1642,6 @@ const CarbonGeneratorSettings = ({
 };
 
 
-/* -------------------------------------------------------------------------------------------------
- * 站点列表（L01–L19）
- * ----------------------------------------------------------------------------------------------- */
 
 type CarbonStationTableProps = Readonly<{
   currentStnId: string;
@@ -1704,7 +1664,6 @@ type StationTableRow = Readonly<{
   transfer: TransferLine[];
 }>;
 
-/** Carbon DataTable 列；只保留展示与行操作，不启用排序。 */
 const stationTableHeaders: { key: string; header: string }[] = [
   { key: 'chName', header: '中文名' },
   { key: 'enName', header: '英文名' },
@@ -2077,10 +2036,7 @@ const LineSwatch = ({ color }: Readonly<{ color: string }>) => (
   <span className="carbon-line-swatch" style={{ backgroundColor: color }} aria-hidden="true" />
 );
 
-/**
- * Carbon `MenuItemGroup` 只把 label 渲染成 `aria-label`，没有可见标题。
- * 这里补一个纯展示的 `<li>`，把原版的分组标题真正显示出来（D47）。
- */
+// Carbon MenuItemGroup 不渲染可见标题，用纯展示 li 补上。
 type FillLineOption = Readonly<{
   id: string;
   label: string;
@@ -2125,10 +2081,6 @@ type CarbonLineSearchProps = Readonly<{
   className?: string;
 }>;
 
-/**
- * 线路搜索使用 Carbon ComboBox：它本身就是可输入过滤的下拉文本框，
- * 不再用 Search + Popover 自行拼装过滤/选中行为。
- */
 const CarbonLineSearch = ({ onFill, className }: CarbonLineSearchProps) => {
   const id = `fill-line-${useId().replace(/:/g, '')}`;
   const [selectedLine, setSelectedLine] = useState<FillLineOption | null>(null);
@@ -2671,7 +2623,6 @@ type CarbonBadgeCardProps = Readonly<{
   children: ReactNode;
 }>;
 
-/** 预览卡：Carbon 外壳 + 原样渲染的产品 SVG。 */
 const CarbonBadgeCard = ({
   title,
   previewId,
@@ -2793,9 +2744,6 @@ const PreviewHost = () => {
 };
 
 
-/* -------------------------------------------------------------------------------------------------
- * 编辑换乘与类型（D12–D20）
- * ----------------------------------------------------------------------------------------------- */
 
 export type StationMetaDraft = {
   chName: string;
@@ -2832,7 +2780,7 @@ type CarbonStationFormDialogProps = Readonly<{
   onDelete: () => void;
 }>;
 
-/** 编辑期间只改本地草稿；关闭窗口时一次性提交，换乘编号改色逻辑沿用 C13/C75。 */
+// 编辑期间只维护本地草稿；关闭弹层时提交一次。
 const CarbonStationFormDialog = ({
   initialValue,
   modeLabel,
@@ -3029,9 +2977,6 @@ const stationToMetaDraft = (station: StationItem): StationMetaDraft => ({
 });
 
 
-/* -------------------------------------------------------------------------------------------------
- * 关于 / 参考样例（D35、D32）
- * ----------------------------------------------------------------------------------------------- */
 
 const appName = '南京地铁屏蔽门吊板生成器';
 const personalBlogUrl = 'https://umamichi.moe/';
@@ -3106,9 +3051,6 @@ const CarbonAboutDialog = ({ open, onClose }: Readonly<{ open: boolean; onClose:
   />
 );
 
-/* -------------------------------------------------------------------------------------------------
- * iframe 工具弹层（D36 / D37）
- * ----------------------------------------------------------------------------------------------- */
 
 type CarbonIframeDialogProps = Readonly<{
   id: string;
@@ -3328,9 +3270,6 @@ const CarbonKyuriMetroStudioDialog = ({
   );
 };
 
-/* -------------------------------------------------------------------------------------------------
- * App
- * ----------------------------------------------------------------------------------------------- */
 
 const handleUndoRedoShortcut = (
   event: KeyboardEvent,
@@ -3982,8 +3921,7 @@ const AppShell = ({ themeMode, onToggleTheme }: AppCarbonProps) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // 全局仅保留撤销/重做快捷键；Esc 一律由 Carbon 弹层（只关最上层）与局部控件自行处理，
-  // 避免“窗口级 Esc 链 + 弹层栈 Esc”同时作用导致一次关两层（§6.1）。
+  // Esc 由 Carbon 弹层和局部控件处理，避免窗口级监听导致一次关闭多层。
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (isEditingTextTarget(event.target)) {

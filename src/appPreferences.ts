@@ -42,7 +42,7 @@ export const writeAppPreferences = (preferences: AppPreferences): AppPreferences
     try {
       window.localStorage.setItem(PREFERENCES_KEY, JSON.stringify(normalized));
     } catch {
-      // ignore
+      // 偏好持久化失败不应阻断编辑。
     }
   }
 

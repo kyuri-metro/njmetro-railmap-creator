@@ -1,4 +1,4 @@
-/** 吊板车型与对应画布逻辑宽度（高度一律 800）。 */
+
 
 export const TRAIN_TYPES = ['a', 'b', 'b-long', 'suburban-d'] as const;
 
@@ -53,7 +53,6 @@ export const isTrainType = (raw: unknown): raw is TrainType =>
 export const getBadgeCanvasSizes = (trainType: TrainType = DEFAULT_TRAIN_TYPE): BadgeCanvasSizes =>
   BADGE_CANVAS_BY_TRAIN_TYPE[trainType];
 
-/** 切换车型时按线路图画布宽度差同量调整 totalLength，下限钳到 0。 */
 export const adjustTotalLengthForTrainTypeChange = (
   previousType: TrainType,
   nextType: TrainType,

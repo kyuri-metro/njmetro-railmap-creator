@@ -5,11 +5,10 @@ type FlipFirstStationHintOverlayProps = Readonly<{
   viewWidth: number;
   viewHeight: number;
   box: SvgBox;
-  /** 提示用户应切换到的「反转首站上下」值 */
+  
   suggestFlipTo: boolean;
 }>;
 
-/** 预览用：提示勾选/取消「反转首站上下」以消除分段指示与换乘重叠。 */
 export function FlipFirstStationHintOverlay({
   viewWidth,
   viewHeight,
