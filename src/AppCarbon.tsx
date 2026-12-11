@@ -116,6 +116,10 @@ import { builtinOpenedYamlPresets, resolveOpenedYamlPresetSwatch } from './built
 import { CurrentStationBadge } from './components/CurrentStationBadge';
 import { DirectionBadge } from './components/DirectionBadge';
 import { RouteBadge } from './components/RouteBadge';
+import {
+  SVG_LAYOUT_DIAGNOSTIC_EVENT,
+  type SvgLayoutDiagnostic,
+} from './components/svgPositioning';
 import { KYURI_METRO_STUDIO_IFRAME_ORIGIN } from './config/kyuriMetroStudioIframe';
 import { KYURI_RMG_IFRAME_ORIGIN } from './config/kyuriRmgIframe';
 import type { BuiltinStationNetwork } from './features/builtinStationNetwork';
@@ -142,7 +146,11 @@ import {
   type TransferLine,
 } from './features/generatorSlice';
 import { DEFAULT_THROUGH_ICON_HEIGHT } from './routeBadgeLayout';
-import { readPersistedWorkspace, writePersistedWorkspace } from './features/workspacePersistence';
+import {
+  backupPersistedWorkspaceRaw,
+  readPersistedWorkspace,
+  writePersistedWorkspace,
+} from './features/workspacePersistence';
 import {
   selectCurrentStationId,
   selectDirection,
@@ -2671,6 +2679,10 @@ type CarbonPreviewPaneProps = Readonly<{
   previewLoading: boolean;
 }>;
 
+const MemoizedCurrentStationBadge = memo(CurrentStationBadge);
+const MemoizedDirectionBadge = memo(DirectionBadge);
+const MemoizedRouteBadge = memo(RouteBadge);
+
 const CarbonPreviewPane = ({
   previewGenerator,
   previewLoading,
@@ -2713,7 +2725,7 @@ const CarbonPreviewPane = ({
           selected={selectedOutputs.has('current')}
           onSelectedChange={(checked) => onToggleOutput('current', checked)}
         >
-          <CurrentStationBadge data={previewGenerator} />
+          <MemoizedCurrentStationBadge data={previewGenerator} />
         </CarbonBadgeCard>
 
         <CarbonBadgeCard
@@ -2722,7 +2734,7 @@ const CarbonPreviewPane = ({
           selected={selectedOutputs.has('direction')}
           onSelectedChange={(checked) => onToggleOutput('direction', checked)}
         >
-          <DirectionBadge data={previewGenerator} />
+          <MemoizedDirectionBadge data={previewGenerator} />
         </CarbonBadgeCard>
 
         <CarbonBadgeCard
@@ -2731,7 +2743,7 @@ const CarbonPreviewPane = ({
           selected={selectedOutputs.has('route')}
           onSelectedChange={(checked) => onToggleOutput('route', checked)}
         >
-          <RouteBadge data={previewGenerator} />
+          <MemoizedRouteBadge data={previewGenerator} />
         </CarbonBadgeCard>
       </section>
     </Stack>
@@ -3756,6 +3768,12 @@ const WorkspaceTabs = ({
   );
 };
 
+type AppDiagnostic = Readonly<{
+  title: string;
+  message: string;
+  rawWorkspace?: string;
+}>;
+
 const AppShell = ({ themeMode, onToggleTheme }: AppCarbonProps) => {
   const dispatch = useAppDispatch();
   const idColor = useAppSelector(selectIdColor);
@@ -3772,6 +3790,20 @@ const AppShell = ({ themeMode, onToggleTheme }: AppCarbonProps) => {
   });
   const syncControlDraftsFromGenerator = useGeneratorDraftSync();
   const [isAboutOpen, setIsAboutOpen] = useState(false);
+  const [appDiagnostic, setAppDiagnostic] = useState<AppDiagnostic | null>(null);
+
+  useEffect(() => {
+    const onDiagnostic = (event: Event) => {
+      const detail = (event as CustomEvent<SvgLayoutDiagnostic>).detail;
+      setAppDiagnostic({
+        title: '吊板布局异常',
+        message: detail.message,
+      });
+    };
+
+    window.addEventListener(SVG_LAYOUT_DIAGNOSTIC_EVENT, onDiagnostic);
+    return () => window.removeEventListener(SVG_LAYOUT_DIAGNOSTIC_EVENT, onDiagnostic);
+  }, []);
   const [kyuriRmgModal, setKyuriRmgModal] = useState<null | { mode: 'import' | 'export' }>(null);
   const [kyuriRmgOpen, setKyuriRmgOpen] = useState(false);
   const [kyuriMetroStudioOpen, setKyuriMetroStudioOpen] = useState(false);
@@ -3856,11 +3888,18 @@ const AppShell = ({ themeMode, onToggleTheme }: AppCarbonProps) => {
   useEffect(() => {
     const persisted = readPersistedWorkspace();
 
-    if (persisted) {
-      syncControlDraftsFromGenerator(persisted);
+    if (persisted.status === 'ok') {
+      syncControlDraftsFromGenerator(persisted.state);
       startTransition(() => {
-        dispatch(restoreGeneratorState(persisted));
+        dispatch(restoreGeneratorState(persisted.state));
         dispatch(UndoActionCreators.clearHistory());
+      });
+    } else if (persisted.status === 'invalid') {
+      backupPersistedWorkspaceRaw(persisted.raw);
+      setAppDiagnostic({
+        title: '工作区数据无法读取',
+        message: persisted.reason,
+        rawWorkspace: persisted.raw,
       });
     }
 
@@ -3913,6 +3952,24 @@ const AppShell = ({ themeMode, onToggleTheme }: AppCarbonProps) => {
   }, [canRedo, canUndo]);
 
 
+
+  const downloadDiagnostic = () => {
+    if (!appDiagnostic) {
+      return;
+    }
+
+    const payload = {
+      createdAt: new Date().toISOString(),
+      reason: appDiagnostic.message,
+      rawWorkspace: appDiagnostic.rawWorkspace ?? null,
+      currentState: store.getState().generator.present,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {
+      type: 'application/json;charset=utf-8',
+    });
+    triggerBlobDownload(blob, 'njmetro-diagnostic-' + Date.now() + '.json');
+    setAppDiagnostic(null);
+  };
 
   const downloadBar = (
     <CarbonDownloadBar
@@ -3976,6 +4033,22 @@ const AppShell = ({ themeMode, onToggleTheme }: AppCarbonProps) => {
         </Group>
         {!isMobileLayout ? downloadBar : null}
       </div>
+
+      <CarbonConfirmDialog
+        id={OVERLAY_IDS.diagnostic}
+        open={appDiagnostic !== null}
+        title={appDiagnostic?.title ?? '数据异常'}
+        confirmText="下载当前状态"
+        cancelText="关闭"
+        onCancel={() => setAppDiagnostic(null)}
+        onConfirm={downloadDiagnostic}
+      >
+        <span>{appDiagnostic?.message ?? ''}</span>
+        <br />
+        <span>
+          可下载当前工作区的 JSON 状态文件，附到 GitHub issue 中帮助我们定位问题。
+        </span>
+      </CarbonConfirmDialog>
 
       <CarbonConfirmDialog
         id={OVERLAY_IDS.newProjectConfirm}

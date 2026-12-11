@@ -10,4 +10,6 @@ export const OVERLAY_IDS = {
   undeterminedTrainTypeNotice: 'undetermined-train-type-notice',
   yamlImportConfirm: 'yaml-import-confirm',
   yamlImportError: 'yaml-import-error',
+  diagnostic: 'app-diagnostic',
 } as const;
+

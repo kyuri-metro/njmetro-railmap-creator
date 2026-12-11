@@ -1,5 +1,13 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
+export const SVG_LAYOUT_DIAGNOSTIC_EVENT = 'njmetro:svg-layout-diagnostic';
+
+export type SvgLayoutDiagnostic = Readonly<{
+  kind: 'cycle' | 'missing-target';
+  message: string;
+  ids: string[];
+}>;
+
 export type SvgBox = {
   x: number;
   y: number;
@@ -58,10 +66,27 @@ const getEdgeCoordinate = (box: SvgBox, edge: AnchorEdge) => {
   }
 };
 
-const getTargetBox = (boxes: Record<string, SvgBox>, canvas: SvgBox, target: AnchorTarget = ANCHOR_CANVAS_TARGET) =>
-  target === ANCHOR_CANVAS_TARGET ? canvas : boxes[target];
+const getTargetBox = (
+  boxes: Record<string, SvgBox>,
+  canvas: SvgBox,
+  target: string,
+): SvgBox => (target === ANCHOR_CANVAS_TARGET ? canvas : boxes[target]!);
 
-const toAnchorConstraint = (value: number | AnchorConstraint | undefined, defaultEdge: AnchorEdge): AnchorConstraint | null => {
+type ResolvedAnchorConstraint = {
+  to: string;
+  edge: AnchorEdge;
+  gap: number;
+};
+
+type ResolvedCenterConstraint = {
+  to: string;
+  offset: number;
+};
+
+const toAnchorConstraint = (
+  value: number | AnchorConstraint | undefined,
+  defaultEdge: AnchorEdge,
+): ResolvedAnchorConstraint | null => {
   if (value === undefined) {
     return null;
   }
@@ -70,16 +95,16 @@ const toAnchorConstraint = (value: number | AnchorConstraint | undefined, defaul
     return { to: ANCHOR_CANVAS_TARGET, edge: defaultEdge, gap: value };
   }
 
-  const target = value.to ?? ANCHOR_CANVAS_TARGET;
-
   return {
-    to: target,
+    to: value.to ?? ANCHOR_CANVAS_TARGET,
     edge: value.edge ?? defaultEdge,
     gap: value.gap ?? 0,
   };
 };
 
-const toCenterConstraint = (value: number | CenterConstraint | undefined): CenterConstraint | null => {
+const toCenterConstraint = (
+  value: number | CenterConstraint | undefined,
+): ResolvedCenterConstraint | null => {
   if (value === undefined) {
     return null;
   }
@@ -88,10 +113,8 @@ const toCenterConstraint = (value: number | CenterConstraint | undefined): Cente
     return { to: ANCHOR_CANVAS_TARGET, offset: value };
   }
 
-  const target = value.to ?? ANCHOR_CANVAS_TARGET;
-
   return {
-    to: target,
+    to: value.to ?? ANCHOR_CANVAS_TARGET,
     offset: value.offset ?? 0,
   };
 };
@@ -119,59 +142,62 @@ const computeAxisTranslation = (
   box: SvgBox,
   boxes: Record<string, SvgBox>,
   canvas: SvgBox,
-  primary: AnchorConstraint | null,
-  secondary: AnchorConstraint | null,
-  center: CenterConstraint | null,
+  primary: ResolvedAnchorConstraint | null,
+  secondary: ResolvedAnchorConstraint | null,
+  center: ResolvedCenterConstraint | null,
   axis: 'x' | 'y',
 ): number => {
   const boxOrigin = axis === 'x' ? box.x : box.y;
   const boxSize = axis === 'x' ? box.width : box.height;
 
   if (primary) {
-    const target = getTargetBox(boxes, canvas, primary.to);
-    if (!target) {
-      return 0;
-    }
-    const edge = primary.edge ?? (axis === 'x' ? 'left' : 'top');
-    return getEdgeCoordinate(target, edge) + (primary.gap ?? 0) - boxOrigin;
+    return getEdgeCoordinate(getTargetBox(boxes, canvas, primary.to), primary.edge) + primary.gap - boxOrigin;
   }
 
   if (secondary) {
-    const target = getTargetBox(boxes, canvas, secondary.to);
-    if (!target) {
-      return 0;
-    }
-    const edge = secondary.edge ?? (axis === 'x' ? 'right' : 'bottom');
-    return getEdgeCoordinate(target, edge) - (secondary.gap ?? 0) - (boxOrigin + boxSize);
+    return (
+      getEdgeCoordinate(getTargetBox(boxes, canvas, secondary.to), secondary.edge) -
+      secondary.gap -
+      (boxOrigin + boxSize)
+    );
   }
 
   if (center) {
     const target = getTargetBox(boxes, canvas, center.to);
-    if (!target) {
-      return 0;
-    }
     const targetCenter = axis === 'x' ? target.x + target.width / 2 : target.y + target.height / 2;
-    return targetCenter + (center.offset ?? 0) - (boxOrigin + boxSize / 2);
+    return targetCenter + center.offset - (boxOrigin + boxSize / 2);
   }
 
   return 0;
 };
 
-const computeTranslation = (box: SvgBox, boxes: Record<string, SvgBox>, canvas: SvgBox, constraints: PositionConstraints) => {
-  const left = toAnchorConstraint(constraints.left, 'left');
-  const right = toAnchorConstraint(constraints.right, 'right');
-  const top = toAnchorConstraint(constraints.top, 'top');
-  const bottom = toAnchorConstraint(constraints.bottom, 'bottom');
-  const centerX = toCenterConstraint(constraints.centerX);
-  const centerY = toCenterConstraint(constraints.centerY);
-
-  const translateX = computeAxisTranslation(box, boxes, canvas, left, right, centerX, 'x');
-  const translateY = computeAxisTranslation(box, boxes, canvas, top, bottom, centerY, 'y');
+const computeTranslation = (
+  box: SvgBox,
+  boxes: Record<string, SvgBox>,
+  canvas: SvgBox,
+  constraints: PositionConstraints,
+) => {
+  const translateX = computeAxisTranslation(
+    box,
+    boxes,
+    canvas,
+    toAnchorConstraint(constraints.left, 'left'),
+    toAnchorConstraint(constraints.right, 'right'),
+    toCenterConstraint(constraints.centerX),
+    'x',
+  );
+  const translateY = computeAxisTranslation(
+    box,
+    boxes,
+    canvas,
+    toAnchorConstraint(constraints.top, 'top'),
+    toAnchorConstraint(constraints.bottom, 'bottom'),
+    toCenterConstraint(constraints.centerY),
+    'y',
+  );
 
   return { translateX, translateY };
 };
-
-
 
 type PositionedSvgElementProps = Readonly<{
   layout?: SvgLayoutBox;
@@ -215,28 +241,22 @@ function PositionedSvgElement({ layout, children, id, registerNode }: Positioned
   );
 }
 
-const getTopologicalOrder = (
-  ids: string[],
-  dependencies: Map<string, string[]>,
-  indegree: Map<string, number>,
-) => {
+const getTopologicalOrder = (ids: string[], dependencies: Map<string, string[]>) => {
+  const indegree = new Map<string, number>(ids.map((id) => [id, 0]));
   const dependents = new Map<string, string[]>(ids.map((id) => [id, []]));
 
   for (const [id, targets] of dependencies) {
     for (const target of targets) {
-      dependents.get(target)?.push(id);
+      dependents.get(target)!.push(id);
+      indegree.set(id, (indegree.get(id) ?? 0) + 1);
     }
   }
 
-  const queue = ids.filter((id) => (indegree.get(id) ?? 0) === 0);
+  const queue = ids.filter((id) => indegree.get(id) === 0);
   const order: string[] = [];
 
-  while (queue.length > 0) {
-    const id = queue.shift();
-    if (!id) {
-      break;
-    }
-
+  for (let head = 0; head < queue.length; head += 1) {
+    const id = queue[head];
     order.push(id);
 
     for (const dependentId of dependents.get(id) ?? []) {
@@ -251,10 +271,11 @@ const getTopologicalOrder = (
   return order;
 };
 
-export function useSvgPositioner(width: number, height: number) {
+export function useSvgPositioner(width: number, height: number, layoutKey: unknown) {
   const [layout, setLayout] = useState<Record<string, SvgLayoutBox>>({});
   const nodesRef = useRef(new Map<string, SVGGElement | null>());
   const constraintsRef = useRef(new Map<string, PositionConstraints>());
+  const reportedRef = useRef(new Set<string>());
   const canvas = useMemo(
     () => ({
       x: 0,
@@ -269,10 +290,25 @@ export function useSvgPositioner(width: number, height: number) {
     nodesRef.current.set(id, node);
   }, []);
 
+  const reportDiagnostic = useCallback((diagnostic: SvgLayoutDiagnostic) => {
+    const key = [diagnostic.kind, ...diagnostic.ids.slice().sort()].join('|');
+
+    if (reportedRef.current.has(key)) {
+      return;
+    }
+
+    reportedRef.current.add(key);
+    window.setTimeout(() => {
+      window.dispatchEvent(
+        new CustomEvent<SvgLayoutDiagnostic>(SVG_LAYOUT_DIAGNOSTIC_EVENT, {
+          detail: diagnostic,
+        }),
+      );
+    }, 0);
+  }, []);
+
   // 所有 anchor 在一次 layout effect 中测量，并按依赖拓扑顺序解析。
-  // 这样 station-point 链不会再每轮只前进一站，也不会因单个盒子更新重跑全部子 effect。
-  // 每次 commit 后统一测量；只有布局真正变化时才 setLayout。
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+  // layoutKey 由调用方提供，只会随内容/画布变化，显示尺寸变化不会触发重测。
   useLayoutEffect(() => {
     const ids: string[] = [];
     const localBoxes: Record<string, SvgBox> = {};
@@ -293,35 +329,42 @@ export function useSvgPositioner(width: number, height: number) {
     }
 
     const dependencies = new Map<string, string[]>();
-    const indegree = new Map<string, number>();
+    const missingByAnchor = new Map<string, string[]>();
 
     for (const id of ids) {
-      indegree.set(id, 0);
+      const targets = collectConstraintTargets(constraintsRef.current.get(id) ?? {});
+      const missing = targets.filter((target) => localBoxes[target] === undefined);
+
+      if (missing.length > 0) {
+        missingByAnchor.set(id, missing);
+      }
+
+      dependencies.set(id, targets.filter((target) => localBoxes[target] !== undefined));
     }
 
-    for (const id of ids) {
-      const targets = collectConstraintTargets(constraintsRef.current.get(id) ?? {}).filter((target) =>
-        localBoxes[target] !== undefined,
-      );
-
-      dependencies.set(id, targets);
-      indegree.set(id, targets.length);
-    }
-
-    const order = getTopologicalOrder(ids, dependencies, indegree);
+    const order = getTopologicalOrder(ids, dependencies);
     const resolvedBoxes: Record<string, SvgBox> = {};
     const nextLayout: Record<string, SvgLayoutBox> = {};
 
     for (const id of order) {
-      const local = localBoxes[id];
-      const constraints = constraintsRef.current.get(id) ?? {};
-      const targets = dependencies.get(id) ?? [];
-
-      if (!targets.every((target) => resolvedBoxes[target] !== undefined)) {
+      if (missingByAnchor.has(id)) {
         continue;
       }
 
-      const { translateX, translateY } = computeTranslation(local, resolvedBoxes, canvas, constraints);
+      const targets = dependencies.get(id) ?? [];
+
+      // 缺失 target 的下游锚点也不能解析；保留这一条真实运行态保护。
+      if (targets.some((target) => resolvedBoxes[target] === undefined)) {
+        continue;
+      }
+
+      const local = localBoxes[id];
+      const { translateX, translateY } = computeTranslation(
+        local,
+        resolvedBoxes,
+        canvas,
+        constraintsRef.current.get(id) ?? {},
+      );
       const resolved = {
         x: local.x + translateX,
         y: local.y + translateY,
@@ -333,8 +376,24 @@ export function useSvgPositioner(width: number, height: number) {
       nextLayout[id] = { local, resolved };
     }
 
-    if (import.meta.env.DEV && order.length !== ids.length) {
-      console.error('[svgPositioning] cyclic anchor dependencies; unresolved anchors stay hidden.');
+    if (missingByAnchor.size > 0) {
+      const pairs = [...missingByAnchor].flatMap(([anchor, targets]) =>
+        targets.map((target) => anchor + ' -> ' + target),
+      );
+      reportDiagnostic({
+        kind: 'missing-target',
+        ids: [...missingByAnchor.keys()],
+        message: '吊板布局引用了不存在的元素：' + pairs.join('；'),
+      });
+    }
+
+    const cyclicIds = ids.filter((id) => !order.includes(id));
+    if (cyclicIds.length > 0) {
+      reportDiagnostic({
+        kind: 'cycle',
+        ids: cyclicIds,
+        message: '吊板布局存在循环依赖：' + cyclicIds.join(', '),
+      });
     }
 
     setLayout((current) => {
@@ -353,7 +412,7 @@ export function useSvgPositioner(width: number, height: number) {
 
       return current;
     });
-  });
+  }, [canvas, layoutKey, reportDiagnostic]);
 
   const anchor = (id: string, element: ReactNode, constraints: PositionConstraints) => {
     constraintsRef.current.set(id, constraints);

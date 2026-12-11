@@ -565,7 +565,7 @@ export function RouteBadge({ data }: RouteBadgeProps) {
     throughRunning,
   } = data;
   const { route: width, height } = getBadgeCanvasSizes(trainType);
-  const { anchor } = useSvgPositioner(width, height);
+  const { anchor } = useSvgPositioner(width, height, data);
   const transferIconSymbolId = useId().replaceAll(':', '');
   const currentIndex = stnList.findIndex((station) => station.id === currentStnId);
   const safeCurrentIndex = currentIndex === -1 ? 0 : currentIndex;

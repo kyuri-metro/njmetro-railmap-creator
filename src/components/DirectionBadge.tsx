@@ -210,7 +210,7 @@ const resolveNextIndex = (currentIndex: number, direction: 'l' | 'r'): number =>
 export function DirectionBadge({ data }: DirectionBadgeProps) {
   const { stnList, currentStnId, direction, idColor, idTextColor, lineId, trainType, throughRunning } = data;
   const { direction: canvasWidth, height: canvasHeight } = getBadgeCanvasSizes(trainType);
-  const { anchor } = useSvgPositioner(canvasWidth, canvasHeight);
+  const { anchor } = useSvgPositioner(canvasWidth, canvasHeight, data);
 
   const isRightward = direction === 'r';
 
