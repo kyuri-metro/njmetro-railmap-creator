@@ -62,7 +62,7 @@
   - 有记忆值时：记忆值优先于系统偏好，稳定后 `html` 同时具备 `dark` 与 `cds--g100`（深色）或 `light` 与 `cds--g10`（浅色），`html[style*="color-scheme"]` 与主题一致。
   - 不出现无样式白屏、布局跳动（顶栏 / 分栏位置在首帧后不位移）、明显的整页颜色反转闪烁。
   - 已知实现约束：`index.html` 静态写死 `class="light cds--g10"`，深色偏好下存在一次浅色首帧的机会窗口。验收判定以「稳定后主题正确 + 无布局跳动」为准；若要求「首帧即深色」，需在 `index.html` 增加预置脚本，属实现变更而非本篇判定口径。
-- **失败时重点排查**：`index.html`、`src/hooks/useThemeMode.ts`、`src/mainCarbon.tsx`（Carbon 主题桥 effect）、`src/styles/carbon.scss`。
+- **失败时重点排查**：`index.html`、`src/hooks/useThemeMode.ts`、`index.html`、`src/styles/carbon.scss`。
 
 ### A3 主题切换与浮层同步
 **验证方式：半自动（断言类名与 portal 节点主题类；视觉人工确认）**
@@ -74,7 +74,7 @@
   - 按钮可访问名称随状态变化，图标随状态切换。
   - 切换后刷新页面，主题保持（记忆键 `site-theme` 写入成功）。
   - 切换过程不产生明显闪烁或过渡卡顿；页面不出现横向滚动。
-- **失败时重点排查**：`src/hooks/useThemeMode.ts`（`applyThemeMode`、过渡锁）、`src/mainCarbon.tsx`（`cds--g10` / `cds--g100` 切换）、`src/styles/carbon-app.css`。
+- **失败时重点排查**：`src/hooks/useThemeMode.ts`（`applyThemeMode`、过渡锁）、`index.html`（首屏 bootstrap）、`src/styles/carbon-app.css`。
 
 ### A4 自动存档恢复
 **验证方式：自动化**
@@ -86,6 +86,19 @@
   - 恢复后撤销 / 重做按钮为禁用态（历史被清空）。
   - localStorage 中 `njmetro-railmap-current-workspace-v1` 存在且 `version` 为 1。
 - **失败时重点排查**：`src/features/workspacePersistence.ts`、`src/AppCarbon.tsx`（首屏恢复 effect、`store.subscribe` 200ms 落盘）、`src/features/generatorSlice.ts`（`restoreGeneratorState`）。
+
+### A5 工作区数据损坏与诊断下载
+**验证方式：自动化**
+
+- **前置**：在 DevTools 写入非法存档：
+  `localStorage.setItem('njmetro-railmap-current-workspace-v1', '{"version":1,"state":{"stnList":[{"id":"broken"}]}}')`
+- **操作**：刷新页面；观察弹层与下载。
+- **预期**：
+  - 不白屏、不抛未捕获异常；应用以默认状态启动。
+  - 弹出「工作区数据无法读取」，正文说明原因。
+  - 原始内容被备份到 `njmetro-railmap-invalid-workspace-v1`。
+  - 点击「下载当前状态」得到 JSON，包含 `reason`、`rawWorkspace` 和当前 `currentState`。
+- **失败时重点排查**：`src/features/workspacePersistence.ts`、`src/AppCarbon.tsx`（恢复 effect、诊断弹层、`downloadDiagnostic`）。
 
 ---
 
@@ -867,7 +880,7 @@
   - 取色器内部（第三方 SketchPicker）背景被覆盖为主题色，文字可读。
   - 焦点轮廓（focus ring）在两种主题下均清晰可见。
   - 弹层遮罩层在暗色下仍能区分层级。
-- **失败时重点排查**：`src/mainCarbon.tsx`（主题桥）、`src/styles/carbon-app.css`（`.carbon-color-popover`、`.carbon-font-toggletip`、`.carbon-dialog`）、`src/hooks/useThemeMode.ts`。
+- **失败时重点排查**：`index.html`、`src/hooks/useThemeMode.ts`、`src/styles/carbon-app.css`（`.carbon-color-popover`、`.carbon-font-toggletip`、`.carbon-dialog`）、`src/hooks/useThemeMode.ts`。
 
 ### N4 主题持久化与系统偏好
 **验证方式：自动化**
@@ -878,7 +891,7 @@
   - 手选主题写入 `site-theme`，刷新后保持，且不再被系统偏好覆盖。
   - 无记忆值时跟随系统偏好；系统偏好为 dark 时稳定后为深色。
   - `html` 上的主题类与 `color-scheme` 始终成对一致（`light`+`cds--g10` 或 `dark`+`cds--g100`）。
-- **失败时重点排查**：`src/hooks/useThemeMode.ts`（`getInitialThemeMode`）、`src/mainCarbon.tsx`。
+- **失败时重点排查**：`src/hooks/useThemeMode.ts`（`getInitialThemeMode`）、`index.html`。
 
 ---
 
@@ -941,7 +954,7 @@ C3、D4、E3、F6、F9、N2、N3。
 | 关注点 | 文件 |
 | --- | --- |
 | 应用骨架、顶栏、Tabs、预览、下载栏、弹层 | `src/AppCarbon.tsx` |
-| 主题初始化与 Carbon 主题桥 | `src/mainCarbon.tsx`、`src/hooks/useThemeMode.ts`、`index.html` |
+| 主题初始化 | `src/hooks/useThemeMode.ts`、`index.html` |
 | 布局 / 断点 / 滚动 / 下载栏样式 | `src/styles/carbon-app.css`、`src/styles/carbon.scss` |
 | 线路参数草稿与防抖 | `src/hooks/useGeneratorControlDrafts.ts`、`src/hooks/useDebouncedGeneratorField.ts`、`src/hooks/useGeneratorDraftsContext.tsx` |
 | 撤销 / 重做 | `src/store.ts`、`src/features/generatorUndoConfig.ts` |

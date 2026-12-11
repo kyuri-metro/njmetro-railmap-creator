@@ -6,17 +6,13 @@ const themeStorageKey = 'site-theme';
 const themeTransitionLockClassName = 'theme-transition-lock';
 
 const getInitialThemeMode = (): ThemeMode => {
-  if (typeof window === 'undefined') {
-    return 'light';
+  const rootElement = document.documentElement;
+
+  if (rootElement.classList.contains('dark')) {
+    return 'dark';
   }
 
-  const storedTheme = window.localStorage.getItem(themeStorageKey);
-
-  if (storedTheme === 'light' || storedTheme === 'dark') {
-    return storedTheme;
-  }
-
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  return 'light';
 };
 
 let themeTransitionLockToken = 0;

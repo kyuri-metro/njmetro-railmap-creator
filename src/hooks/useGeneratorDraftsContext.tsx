@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useMemo, useRef, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useRef, type ReactNode } from 'react';
 import type { GeneratorState } from '../features/generatorSlice';
 import {
   useGeneratorControlDrafts,
@@ -17,13 +17,10 @@ export const GeneratorDraftsProvider = ({ children }: Readonly<{ children: React
   const sync = useCallback((state: GeneratorState) => {
     draftsRef.current.syncFromGenerator(state);
   }, []);
-  const values = useMemo(
-    () => ({
-      totalLength: drafts.totalLength,
-      lineId: drafts.lineId,
-    }),
-    [drafts.lineId, drafts.totalLength],
-  );
+  const values = {
+    totalLength: drafts.totalLength,
+    lineId: drafts.lineId,
+  };
 
   return (
     <DraftSyncContext.Provider value={sync}>

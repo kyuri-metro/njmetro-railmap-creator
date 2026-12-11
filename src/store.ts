@@ -16,8 +16,6 @@ export const store = configureStore({
     generator: undoableGeneratorReducer,
     preferences: preferencesReducer,
   },
-  middleware: (getDefaultMiddleware) =>
-    getDefaultMiddleware(),
 });
 
 export type RootState = ReturnType<typeof store.getState>;
