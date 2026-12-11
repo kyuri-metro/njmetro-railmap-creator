@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { getEmptyGeneratorState } from './generatorSlice';
 import { builtinLineToGeneratorState } from './generatorImport';
-import { getBadgeCanvasSizes } from '../badge/common/canvas';
+import { getCanvasSizes } from '../badge/common/canvas';
 
 describe('builtinLineToGeneratorState train type', () => {
   it('applies known train type and adjusts totalLength', () => {
@@ -18,7 +18,7 @@ describe('builtinLineToGeneratorState train type', () => {
 
     expect(next.trainType).toBe('b-long');
     expect(next.totalLength).toBe(
-      6550 + (getBadgeCanvasSizes('b-long').route - getBadgeCanvasSizes('a').route),
+      6550 + (getCanvasSizes('b-long').route - getCanvasSizes('a').route),
     );
     expect(next.lineId).toBe('7');
     expect(next.currentStnId).toBe('7-1');

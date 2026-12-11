@@ -1,12 +1,12 @@
-import { scaleTransform, type BadgeTextCondenseConfig } from '../common/text';
+import { scaleXTransform, type TextCondenseConfig } from '../common/text';
 
-export type DirectionLineKey = 'toZh' | 'toEn' | 'nextZh' | 'nextEn';
-export type DirectionCondenseState = Record<DirectionLineKey, number>;
-export type DirectionCondenseMove =
-  | { type: 'single'; key: DirectionLineKey }
+export type LineKey = 'toZh' | 'toEn' | 'nextZh' | 'nextEn';
+export type CondenseState = Record<LineKey, number>;
+export type CondenseMove =
+  | { type: 'single'; key: LineKey }
   | { type: 'pair'; section: 'to' | 'next' };
 
-type DirectionLang = 'zh' | 'en';
+type Lang = 'zh' | 'en';
 
 const directionZhTierParams = [
   { letterSpacing: undefined as number | undefined, scaleX: 1 },
@@ -19,13 +19,13 @@ const directionEnTierParams = [
   { letterSpacing: 0, scaleX: 0.8 },
 ] as const;
 
-export const getDirectionLineLang = (key: DirectionLineKey): DirectionLang =>
+export const getLineLang = (key: LineKey): Lang =>
   key === 'toZh' || key === 'nextZh' ? 'zh' : 'en';
 
-export const getDirectionMaxTier = (lang: DirectionLang): number =>
+export const getMaxTier = (lang: Lang): number =>
   lang === 'zh' ? directionZhTierParams.length - 1 : directionEnTierParams.length - 1;
 
-export const getDirectionInitialTier = (name: string, lang: DirectionLang): number => {
+export const getInitialTier = (name: string, lang: Lang): number => {
   if (lang === 'zh') {
     return name.length >= 7 ? 1 : 0;
   }
@@ -41,9 +41,9 @@ export const getDirectionInitialTier = (name: string, lang: DirectionLang): numb
   return 0;
 };
 
-export const getDirectionTierMeasureParams = (
+export const getTierMeasureParams = (
   defaultLetterSpacing: number,
-  lang: DirectionLang,
+  lang: Lang,
   tier: number,
 ): { letterSpacing: number; scaleX: number } => {
   const tierParams = lang === 'zh' ? directionZhTierParams : directionEnTierParams;
@@ -56,27 +56,27 @@ export const getDirectionTierMeasureParams = (
   };
 };
 
-export const getDirectionStationCondenseFromTier = (
+export const getStationCondenseFromTier = (
   defaultLetterSpacing: number,
-  lang: DirectionLang,
+  lang: Lang,
   tier: number,
-): BadgeTextCondenseConfig => {
-  const { letterSpacing, scaleX } = getDirectionTierMeasureParams(defaultLetterSpacing, lang, tier);
+): TextCondenseConfig => {
+  const { letterSpacing, scaleX } = getTierMeasureParams(defaultLetterSpacing, lang, tier);
 
   return {
     letterSpacing,
-    transform: scaleX === 1 ? undefined : scaleTransform(scaleX),
+    transform: scaleX === 1 ? undefined : scaleXTransform(scaleX),
   };
 };
 
-export const getDirectionStationZhCondense = (
+export const getZhCondense = (
   name: string,
   defaultLetterSpacing: number,
-): BadgeTextCondenseConfig =>
-  getDirectionStationCondenseFromTier(defaultLetterSpacing, 'zh', getDirectionInitialTier(name, 'zh'));
+): TextCondenseConfig =>
+  getStationCondenseFromTier(defaultLetterSpacing, 'zh', getInitialTier(name, 'zh'));
 
-export const getDirectionStationEnCondense = (
+export const getEnCondense = (
   name: string,
   defaultLetterSpacing: number,
-): BadgeTextCondenseConfig =>
-  getDirectionStationCondenseFromTier(defaultLetterSpacing, 'en', getDirectionInitialTier(name, 'en'));
+): TextCondenseConfig =>
+  getStationCondenseFromTier(defaultLetterSpacing, 'en', getInitialTier(name, 'en'));

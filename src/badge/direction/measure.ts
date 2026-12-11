@@ -1,6 +1,6 @@
-import { measureBadgeTextWidth, measureSvgGroupWidth } from '../common/measureText';
-import { sansLatinFontStack, sansZhFontStack } from '../common/fonts';
-import { directionBadgeLabelText, directionBadgeStationNameText } from './layout';
+import { measureTextWidth, measureGroupWidth } from '../common/measureText';
+import { sansLatin, sansZh } from '../common/fonts';
+import { labelText, stationNameText } from './layout';
 
 const appendMeasuredLabelLine = (
   group: SVGGElement,
@@ -18,31 +18,31 @@ const appendMeasuredLabelLine = (
   group.append(textNode);
 };
 
-export const measureDirectionToLabelWidth = () => {
-  const { zh, en } = directionBadgeLabelText.to;
+export const measureToLabelWidth = () => {
+  const { zh, en } = labelText.to;
 
-  return measureSvgGroupWidth((group) => {
-    appendMeasuredLabelLine(group, zh, sansZhFontStack, '往');
-    appendMeasuredLabelLine(group, en, sansLatinFontStack, 'To');
+  return measureGroupWidth((group) => {
+    appendMeasuredLabelLine(group, zh, sansZh, '往');
+    appendMeasuredLabelLine(group, en, sansLatin, 'To');
   });
 };
 
-export const measureDirectionNextLabelWidth = () => {
-  const { zh, en } = directionBadgeLabelText.next;
+export const measureNextLabelWidth = () => {
+  const { zh, en } = labelText.next;
 
-  return measureSvgGroupWidth((group) => {
-    appendMeasuredLabelLine(group, zh, sansZhFontStack, '下一站');
-    appendMeasuredLabelLine(group, en, sansLatinFontStack, 'Next Station');
+  return measureGroupWidth((group) => {
+    appendMeasuredLabelLine(group, zh, sansZh, '下一站');
+    appendMeasuredLabelLine(group, en, sansLatin, 'Next Station');
   });
 };
 
-export const directionStationZhFontSize = directionBadgeStationNameText.zhFontSize;
-export const directionStationEnFontSize = directionBadgeStationNameText.enFontSize;
+export const stationZhFontSize = stationNameText.zhFontSize;
+export const stationEnFontSize = stationNameText.enFontSize;
 
-export const measureDirectionStationZhWidth = (text: string, letterSpacing: number, scaleX: number) =>
-  measureBadgeTextWidth(text, sansZhFontStack, directionStationZhFontSize, letterSpacing, scaleX);
+export const measureStationZhWidth = (text: string, letterSpacing: number, scaleX: number) =>
+  measureTextWidth(text, sansZh, stationZhFontSize, letterSpacing, scaleX);
 
-export const measureDirectionStationEnWidth = (text: string, letterSpacing: number, scaleX: number) =>
-  measureBadgeTextWidth(text.toUpperCase(), sansLatinFontStack, directionStationEnFontSize, letterSpacing, scaleX);
+export const measureStationEnWidth = (text: string, letterSpacing: number, scaleX: number) =>
+  measureTextWidth(text.toUpperCase(), sansLatin, stationEnFontSize, letterSpacing, scaleX);
 
 

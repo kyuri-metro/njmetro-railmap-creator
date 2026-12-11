@@ -1,39 +1,37 @@
 import {
-  getDirectionInitialTier,
-  getDirectionLineLang,
-  getDirectionMaxTier,
-  getDirectionTierMeasureParams,
-  type DirectionCondenseMove,
-  type DirectionCondenseState,
-  type DirectionLineKey,
+  getInitialTier,
+  getLineLang,
+  getMaxTier,
+  getTierMeasureParams,
+  type CondenseMove,
+  type CondenseState,
+  type LineKey,
 } from './text';
-import { logDirectionCondenseSnapshot } from './debug';
+import { logSnapshot } from './debug';
 import {
-  directionBadgeLineBadgeHeight,
-  directionBadgeNextSectionGap,
-  directionBadgeStationLabelGap,
-  directionBadgeStationNameDefaultLetterSpacing,
-  getDirectionSectionMaxTotalWidthForLineId,
+  lineBadgeHeight,
+  nextSectionGap,
+  stationLabelGap,
+  defaultLetterSpacing,
+  getSectionMaxWidthForLineId,
   type DirectionLayoutConstraintSnapshot,
 } from './layout';
-import { getLineIdBadgeWidth } from '../common/lineId';
+import { getLineIdWidth } from '../common/lineId';
 import {
-  measureDirectionNextLabelWidth,
-  measureDirectionStationEnWidth,
-  measureDirectionStationZhWidth,
-  measureDirectionToLabelWidth,
+  measureNextLabelWidth,
+  measureStationEnWidth,
+  measureStationZhWidth,
+  measureToLabelWidth,
 } from './measure';
 
-export const directionBadgeDefaultLetterSpacing = directionBadgeStationNameDefaultLetterSpacing;
-
-const directionLineKeys: DirectionLineKey[] = ['toZh', 'toEn', 'nextZh', 'nextEn'];
+const directionLineKeys: LineKey[] = ['toZh', 'toEn', 'nextZh', 'nextEn'];
 
 const directionSections = {
   to: ['toZh', 'toEn'] as const,
   next: ['nextZh', 'nextEn'] as const,
 };
 
-export type ResolveDirectionCondenseParams = {
+export type CondenseParams = {
   direction: 'l' | 'r';
   lineId: string;
   canvasWidth: number;
@@ -41,67 +39,67 @@ export type ResolveDirectionCondenseParams = {
   nextStation: { chName: string; enName: string };
 };
 
-export type ResolvedDirectionCondense = {
-  tiers: DirectionCondenseState;
+export type CondenseResult = {
+  tiers: CondenseState;
 };
 
-type DirectionCondenseNames = Record<DirectionLineKey, string>;
+type DirectionCondenseNames = Record<LineKey, string>;
 
 type DirectionCondenseCandidate = {
-  move: DirectionCondenseMove;
-  tiers: DirectionCondenseState;
+  move: CondenseMove;
+  tiers: CondenseState;
   totalWidth: number;
 };
 
-const buildNames = (params: ResolveDirectionCondenseParams): DirectionCondenseNames => ({
+const buildNames = (params: CondenseParams): DirectionCondenseNames => ({
   toZh: params.toStation.chName,
   toEn: params.toStation.enName,
   nextZh: params.nextStation.chName,
   nextEn: params.nextStation.enName,
 });
 
-const buildInitialTiers = (names: DirectionCondenseNames): DirectionCondenseState => ({
-  toZh: getDirectionInitialTier(names.toZh, 'zh'),
-  toEn: getDirectionInitialTier(names.toEn, 'en'),
-  nextZh: getDirectionInitialTier(names.nextZh, 'zh'),
-  nextEn: getDirectionInitialTier(names.nextEn, 'en'),
+const buildInitialTiers = (names: DirectionCondenseNames): CondenseState => ({
+  toZh: getInitialTier(names.toZh, 'zh'),
+  toEn: getInitialTier(names.toEn, 'en'),
+  nextZh: getInitialTier(names.nextZh, 'zh'),
+  nextEn: getInitialTier(names.nextEn, 'en'),
 });
 
-const getDefaultLetterSpacing = (key: DirectionLineKey) => directionBadgeDefaultLetterSpacing[key];
+const getDefaultLetterSpacing = (key: LineKey) => defaultLetterSpacing[key];
 
-const measureLineWidth = (key: DirectionLineKey, name: string, tier: number) => {
-  const lang = getDirectionLineLang(key);
+const measureLineWidth = (key: LineKey, name: string, tier: number) => {
+  const lang = getLineLang(key);
   const defaultLetterSpacing = getDefaultLetterSpacing(key);
-  const { letterSpacing, scaleX } = getDirectionTierMeasureParams(defaultLetterSpacing, lang, tier);
+  const { letterSpacing, scaleX } = getTierMeasureParams(defaultLetterSpacing, lang, tier);
 
   return lang === 'zh'
-    ? measureDirectionStationZhWidth(name, letterSpacing, scaleX)
-    : measureDirectionStationEnWidth(name, letterSpacing, scaleX);
+    ? measureStationZhWidth(name, letterSpacing, scaleX)
+    : measureStationEnWidth(name, letterSpacing, scaleX);
 };
 
-const measureStationBlockWidth = (zhKey: DirectionLineKey, enKey: DirectionLineKey, names: DirectionCondenseNames, tiers: DirectionCondenseState) =>
+const measureStationBlockWidth = (zhKey: LineKey, enKey: LineKey, names: DirectionCondenseNames, tiers: CondenseState) =>
   Math.max(measureLineWidth(zhKey, names[zhKey], tiers[zhKey]), measureLineWidth(enKey, names[enKey], tiers[enKey]));
 
-export const measureDirectionSectionTotalWidth = (names: DirectionCondenseNames, tiers: DirectionCondenseState) => {
-  const toLabelWidth = measureDirectionToLabelWidth();
-  const nextLabelWidth = measureDirectionNextLabelWidth();
+export const measureSectionTotalWidth = (names: DirectionCondenseNames, tiers: CondenseState) => {
+  const toLabelWidth = measureToLabelWidth();
+  const nextLabelWidth = measureNextLabelWidth();
   const toStationWidth = measureStationBlockWidth('toZh', 'toEn', names, tiers);
   const nextStationWidth = measureStationBlockWidth('nextZh', 'nextEn', names, tiers);
 
   return (
     toLabelWidth +
-    directionBadgeStationLabelGap +
+    stationLabelGap +
     toStationWidth +
     nextLabelWidth +
-    directionBadgeNextSectionGap +
+    nextSectionGap +
     nextStationWidth
   );
 };
 
-const canAdvanceTier = (key: DirectionLineKey, tiers: DirectionCondenseState) =>
-  tiers[key] < getDirectionMaxTier(getDirectionLineLang(key));
+const canAdvanceTier = (key: LineKey, tiers: CondenseState) =>
+  tiers[key] < getMaxTier(getLineLang(key));
 
-const applySingleMove = (tiers: DirectionCondenseState, key: DirectionLineKey): DirectionCondenseState | null => {
+const applySingleMove = (tiers: CondenseState, key: LineKey): CondenseState | null => {
   if (!canAdvanceTier(key, tiers)) {
     return null;
   }
@@ -109,7 +107,7 @@ const applySingleMove = (tiers: DirectionCondenseState, key: DirectionLineKey): 
   return { ...tiers, [key]: tiers[key] + 1 };
 };
 
-const applyPairMove = (tiers: DirectionCondenseState, section: 'to' | 'next'): DirectionCondenseState | null => {
+const applyPairMove = (tiers: CondenseState, section: 'to' | 'next'): CondenseState | null => {
   const [zhKey, enKey] = directionSections[section];
   const nextTiers = { ...tiers };
   let changed = false;
@@ -133,7 +131,7 @@ const buildConstraints = (
   canvasWidth: number,
   totalWidth: number,
 ): DirectionLayoutConstraintSnapshot => {
-  const maxTotalWidth = getDirectionSectionMaxTotalWidthForLineId(direction, lineId, canvasWidth);
+  const maxTotalWidth = getSectionMaxWidthForLineId(direction, lineId, canvasWidth);
 
   return {
     maxTotalWidth,
@@ -159,7 +157,7 @@ const compareCandidates = (a: DirectionCondenseCandidate, b: DirectionCondenseCa
 
 const tryPairMoveCandidate = (
   names: DirectionCondenseNames,
-  tiers: DirectionCondenseState,
+  tiers: CondenseState,
   currentTotalWidth: number,
   section: 'to' | 'next',
 ): DirectionCondenseCandidate | null => {
@@ -170,7 +168,7 @@ const tryPairMoveCandidate = (
     return null;
   }
 
-  const pairTotalWidth = measureDirectionSectionTotalWidth(names, pairTiers);
+  const pairTotalWidth = measureSectionTotalWidth(names, pairTiers);
 
   if (pairTotalWidth >= currentTotalWidth) {
     return null;
@@ -179,9 +177,9 @@ const tryPairMoveCandidate = (
   const singleZhTiers = applySingleMove(tiers, zhKey);
   const singleEnTiers = applySingleMove(tiers, enKey);
   const singleZhWidth =
-    singleZhTiers === null ? currentTotalWidth : measureDirectionSectionTotalWidth(names, singleZhTiers);
+    singleZhTiers === null ? currentTotalWidth : measureSectionTotalWidth(names, singleZhTiers);
   const singleEnWidth =
-    singleEnTiers === null ? currentTotalWidth : measureDirectionSectionTotalWidth(names, singleEnTiers);
+    singleEnTiers === null ? currentTotalWidth : measureSectionTotalWidth(names, singleEnTiers);
 
   if (singleZhWidth >= currentTotalWidth && singleEnWidth >= currentTotalWidth) {
     return { move: { type: 'pair', section }, tiers: pairTiers, totalWidth: pairTotalWidth };
@@ -192,7 +190,7 @@ const tryPairMoveCandidate = (
 
 const enumerateCandidates = (
   names: DirectionCondenseNames,
-  tiers: DirectionCondenseState,
+  tiers: CondenseState,
   currentTotalWidth: number,
 ): DirectionCondenseCandidate[] => {
   const candidates: DirectionCondenseCandidate[] = [];
@@ -204,7 +202,7 @@ const enumerateCandidates = (
       continue;
     }
 
-    const totalWidth = measureDirectionSectionTotalWidth(names, nextTiers);
+    const totalWidth = measureSectionTotalWidth(names, nextTiers);
 
     if (totalWidth < currentTotalWidth) {
       candidates.push({ move: { type: 'single', key }, tiers: nextTiers, totalWidth });
@@ -221,12 +219,12 @@ const enumerateCandidates = (
   return candidates;
 };
 
-export const resolveDirectionCondense = (params: ResolveDirectionCondenseParams): ResolvedDirectionCondense => {
+export const resolveCondense = (params: CondenseParams): CondenseResult => {
   const names = buildNames(params);
   const initialTiers = buildInitialTiers(names);
   let tiers = initialTiers;
-  let totalWidth = measureDirectionSectionTotalWidth(names, tiers);
-  const maxTotalWidth = getDirectionSectionMaxTotalWidthForLineId(
+  let totalWidth = measureSectionTotalWidth(names, tiers);
+  const maxTotalWidth = getSectionMaxWidthForLineId(
     params.direction,
     params.lineId,
     params.canvasWidth,
@@ -236,7 +234,7 @@ export const resolveDirectionCondense = (params: ResolveDirectionCondenseParams)
     return { tiers: initialTiers };
   }
 
-  const greedySteps: Array<{ step: number; move: DirectionCondenseMove; totalWidth: number }> = [];
+  const greedySteps: Array<{ step: number; move: CondenseMove; totalWidth: number }> = [];
   let stoppedBecause: 'fits' | 'no-candidates' | 'no-improvement' = 'fits';
 
   if (totalWidth > maxTotalWidth) {
@@ -269,15 +267,15 @@ export const resolveDirectionCondense = (params: ResolveDirectionCondenseParams)
     }
   }
 
-  const lineBadgeWidth = getLineIdBadgeWidth(params.lineId, directionBadgeLineBadgeHeight) ?? 0;
+  const lineBadgeWidth = getLineIdWidth(params.lineId, lineBadgeHeight) ?? 0;
   const maxTiers = Object.fromEntries(
-    directionLineKeys.map((key) => [key, getDirectionMaxTier(getDirectionLineLang(key))]),
-  ) as Record<DirectionLineKey, number>;
+    directionLineKeys.map((key) => [key, getMaxTier(getLineLang(key))]),
+  ) as Record<LineKey, number>;
   const lineWidths = Object.fromEntries(
     directionLineKeys.map((key) => [key, measureLineWidth(key, names[key], tiers[key])]),
-  ) as Record<DirectionLineKey, number>;
+  ) as Record<LineKey, number>;
 
-  logDirectionCondenseSnapshot({
+  logSnapshot({
     direction: params.direction,
     lineBadgeWidth,
     names,

@@ -1,5 +1,5 @@
 import { normalizeTransferLines } from '../normalizeTransfer';
-import { normalizeThroughRunning } from '../throughRunning';
+import { normalizeThroughRunning } from './throughRunning';
 import { getDefaultGeneratorState, type GeneratorState, type StationItem, type TransferLine } from './generatorSlice';
 import { TRAIN_TYPE_OPTIONS } from '../badge/common/canvas';
 

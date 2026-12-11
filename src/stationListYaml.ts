@@ -1,8 +1,8 @@
 import YAML from 'yaml';
 import type { GeneratorState, StationItem, StationType, TrainDirection, TransferLine } from './features/generatorSlice';
-import { DEFAULT_THROUGH_ICON_HEIGHT } from './routeBadgeLayout';
+import { DEFAULT_THROUGH_ICON_HEIGHT } from './badge/route/layout';
 import { DEFAULT_TRAIN_TYPE, isTrainType, type TrainType } from './badge/common/canvas';
-import { normalizeThroughRunning, type ThroughRunningConfig } from './throughRunning';
+import { normalizeThroughRunning, type ThroughRunningConfig } from './features/throughRunning';
 
 const STATION_TYPES = new Set<StationType>(['none', 'railway', 'airport']);
 

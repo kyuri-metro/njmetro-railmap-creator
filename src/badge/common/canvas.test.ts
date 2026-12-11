@@ -1,23 +1,23 @@
 import { describe, expect, it } from 'vitest';
 import {
-  getBadgeCanvasSizes,
+  getCanvasSizes,
   isTrainType,
 } from './canvas';
 import { adjustTotalLengthForTrainTypeChange } from '../../features/trainType';
 
-describe('trainTypeLayout', () => {
+describe('badge/common/canvas', () => {
   it('exposes canvas widths per train type', () => {
-    expect(getBadgeCanvasSizes('a')).toEqual({
+    expect(getCanvasSizes('a')).toEqual({
       currentStation: 3322,
       direction: 3972,
       route: 7412,
       height: 800,
     });
-    expect(getBadgeCanvasSizes('b').route).toBe(getBadgeCanvasSizes('b').direction);
-    expect(getBadgeCanvasSizes('b-long').route).toBe(
-      getBadgeCanvasSizes('b').direction + getBadgeCanvasSizes('b').currentStation,
+    expect(getCanvasSizes('b').route).toBe(getCanvasSizes('b').direction);
+    expect(getCanvasSizes('b-long').route).toBe(
+      getCanvasSizes('b').direction + getCanvasSizes('b').currentStation,
     );
-    expect(getBadgeCanvasSizes('suburban-d')).toEqual({
+    expect(getCanvasSizes('suburban-d')).toEqual({
       currentStation: 2730,
       direction: 5100,
       route: 5120,
@@ -26,9 +26,9 @@ describe('trainTypeLayout', () => {
   });
 
   it('adjusts totalLength by route canvas delta and clamps at 0', () => {
-    const aRoute = getBadgeCanvasSizes('a').route;
-    const bRoute = getBadgeCanvasSizes('b').route;
-    const bLongRoute = getBadgeCanvasSizes('b-long').route;
+    const aRoute = getCanvasSizes('a').route;
+    const bRoute = getCanvasSizes('b').route;
+    const bLongRoute = getCanvasSizes('b-long').route;
 
     expect(adjustTotalLengthForTrainTypeChange('a', 'b', 6550)).toBe(6550 + (bRoute - aRoute));
     expect(adjustTotalLengthForTrainTypeChange('b', 'b-long', 3740)).toBe(3740 + (bLongRoute - bRoute));
@@ -44,14 +44,16 @@ describe('trainTypeLayout', () => {
   });
 
   it('feeds A-type layout reference canvases', async () => {
-    const { directionBadgeCanvas } = await import('../direction/layout');
-    const { routeBadgeCanvas } = await import('../../routeBadgeLayout');
-    const a = getBadgeCanvasSizes('a');
+    const { canvas: directionCanvas } = await import('../direction/layout');
+    const { canvas: routeCanvas } = await import('../route/layout');
+    const a = getCanvasSizes('a');
 
-    expect(directionBadgeCanvas).toEqual({ width: a.direction, height: a.height });
-    expect(routeBadgeCanvas).toEqual({ width: a.route, height: a.height });
+    expect(directionCanvas).toEqual({ width: a.direction, height: a.height });
+    expect(routeCanvas).toEqual({ width: a.route, height: a.height });
   });
 });
+
+
 
 
 

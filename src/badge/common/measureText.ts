@@ -63,7 +63,7 @@ const measureSvgTextWidth = (
   return width;
 };
 
-const measureSvgGroupWidth = (buildGroup: (group: SVGGElement) => void) => {
+const measureGroupWidth = (buildGroup: (group: SVGGElement) => void) => {
   const svg = getMeasureSvgRoot();
 
   if (!svg) {
@@ -79,7 +79,7 @@ const measureSvgGroupWidth = (buildGroup: (group: SVGGElement) => void) => {
   return width;
 };
 
-export const measureBadgeTextWidth = (
+export const measureTextWidth = (
   text: string,
   fontFamilyStack: string,
   fontSize: number,
@@ -88,5 +88,5 @@ export const measureBadgeTextWidth = (
 ) => measureSvgTextWidth(text, fontFamilyStack, fontSize, letterSpacing, scaleX);
 
 
-export { measureSvgGroupWidth };
+export { measureGroupWidth };
 

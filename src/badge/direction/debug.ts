@@ -1,12 +1,12 @@
 import type { DirectionLayoutConstraintSnapshot } from './layout';
-import type { DirectionCondenseMove, DirectionCondenseState, DirectionLineKey } from './text';
+import type { CondenseMove, CondenseState, LineKey } from './text';
 
 const DEBUG_PREFIX = '[direction-condense]';
 
-export const isDirectionCondenseDebugEnabled = () => import.meta.env.DEV;
+export const isDebugEnabled = () => import.meta.env.DEV;
 
-export const logDirectionCondenseDebug = (message: string, payload?: unknown) => {
-  if (!isDirectionCondenseDebugEnabled()) {
+export const logDebug = (message: string, payload?: unknown) => {
+  if (!isDebugEnabled()) {
     return;
   }
 
@@ -18,29 +18,29 @@ export const logDirectionCondenseDebug = (message: string, payload?: unknown) =>
   console.debug(DEBUG_PREFIX, message, payload);
 };
 
-export type DirectionCondenseDebugSnapshot = {
+export type DebugSnapshot = {
   direction: 'l' | 'r';
   lineBadgeWidth: number;
-  names: Record<DirectionLineKey, string>;
+  names: Record<LineKey, string>;
   totalWidth: number;
   constraints: DirectionLayoutConstraintSnapshot;
-  initialTiers: DirectionCondenseState;
-  finalTiers: DirectionCondenseState;
-  lineWidths: Record<DirectionLineKey, number>;
-  maxTiers: Record<DirectionLineKey, number>;
-  greedySteps: Array<{ step: number; move: DirectionCondenseMove; totalWidth: number }>;
+  initialTiers: CondenseState;
+  finalTiers: CondenseState;
+  lineWidths: Record<LineKey, number>;
+  maxTiers: Record<LineKey, number>;
+  greedySteps: Array<{ step: number; move: CondenseMove; totalWidth: number }>;
   stoppedBecause: 'fits' | 'no-candidates' | 'no-improvement';
 };
 
-export const logDirectionCondenseSnapshot = (snapshot: DirectionCondenseDebugSnapshot) => {
-  if (!isDirectionCondenseDebugEnabled()) {
+export const logSnapshot = (snapshot: DebugSnapshot) => {
+  if (!isDebugEnabled()) {
     return;
   }
 
-  logDirectionCondenseDebug('resolve snapshot', snapshot);
+  logDebug('resolve snapshot', snapshot);
 
   if (!snapshot.constraints.fits && snapshot.stoppedBecause === 'no-candidates') {
-    logDirectionCondenseDebug('still overlapping but all lines are already at the greedy tier cap', {
+    logDebug('still overlapping but all lines are already at the greedy tier cap', {
       maxTiers: snapshot.maxTiers,
       finalTiers: snapshot.finalTiers,
       constraints: snapshot.constraints,
@@ -48,7 +48,7 @@ export const logDirectionCondenseSnapshot = (snapshot: DirectionCondenseDebugSna
   }
 
   if (!snapshot.constraints.fits && snapshot.stoppedBecause === 'no-improvement') {
-    logDirectionCondenseDebug('still overlapping but no candidate would reduce total width', {
+    logDebug('still overlapping but no candidate would reduce total width', {
       totalWidth: snapshot.totalWidth,
       constraints: snapshot.constraints,
       finalTiers: snapshot.finalTiers,

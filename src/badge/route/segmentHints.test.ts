@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import type { StationItem } from './features/generatorSlice';
-import { resolveSegmentTransferFlipHint } from './segmentTransferFlipHint';
+import type { StationItem } from '../../features/generatorSlice';
+import { resolveSegmentFlipHint } from './segmentHints';
 
 const transfer = [{ id: '1', color: '#000', textColor: '#fff' }];
 
-describe('resolveSegmentTransferFlipHint', () => {
+describe('resolveSegmentFlipHint', () => {
   it('shows hint when flipping would clear all conflicts', () => {
     // even segment ends with transfer: flip=false conflicts, flip=true clears
     const stations: StationItem[] = [
@@ -15,7 +15,7 @@ describe('resolveSegmentTransferFlipHint', () => {
       { id: 'd', chName: 'D', enName: 'D', type: 'none', transfer },
     ];
     const ends = new Set([0, 2, 4]);
-    expect(resolveSegmentTransferFlipHint(stations, false, ends)).toEqual({
+    expect(resolveSegmentFlipHint(stations, false, ends)).toEqual({
       showHint: true,
       stationIndex: 0,
       suggestFlipTo: true,
@@ -27,7 +27,7 @@ describe('resolveSegmentTransferFlipHint', () => {
       { id: 'join', chName: 'Join', enName: 'Join', type: 'railway', transfer },
       { id: 'c', chName: 'C', enName: 'C', type: 'none', transfer: [] },
     ];
-    expect(resolveSegmentTransferFlipHint(oddJoin, true, new Set([0, 1, 2]))).toEqual({
+    expect(resolveSegmentFlipHint(oddJoin, true, new Set([0, 1, 2]))).toEqual({
       showHint: true,
       stationIndex: 1,
       suggestFlipTo: false,
@@ -41,7 +41,7 @@ describe('resolveSegmentTransferFlipHint', () => {
       { id: 'c', chName: 'C', enName: 'C', type: 'none', transfer },
     ];
     const ends = new Set([0, 1, 2]);
-    expect(resolveSegmentTransferFlipHint(mixed, false, ends)).toEqual({ showHint: false });
-    expect(resolveSegmentTransferFlipHint(mixed, true, ends)).toEqual({ showHint: false });
+    expect(resolveSegmentFlipHint(mixed, false, ends)).toEqual({ showHint: false });
+    expect(resolveSegmentFlipHint(mixed, true, ends)).toEqual({ showHint: false });
   });
 });

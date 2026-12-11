@@ -1,44 +1,44 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('./measure', () => ({
-  measureDirectionNextLabelWidth: vi.fn(() => 100),
-  measureDirectionStationEnWidth: vi.fn(),
-  measureDirectionStationZhWidth: vi.fn(),
-  measureDirectionToLabelWidth: vi.fn(() => 120),
+  measureNextLabelWidth: vi.fn(() => 100),
+  measureStationEnWidth: vi.fn(),
+  measureStationZhWidth: vi.fn(),
+  measureToLabelWidth: vi.fn(() => 120),
 }));
 
 vi.mock('../common/lineId', () => ({
-  getLineIdBadgeWidth: vi.fn(() => 280),
+  getLineIdWidth: vi.fn(() => 280),
 }));
 
 vi.mock('./debug', () => ({
-  logDirectionCondenseSnapshot: vi.fn(),
+  logSnapshot: vi.fn(),
 }));
 
-import { getLineIdBadgeWidth } from '../common/lineId';
-import { resolveDirectionCondense } from './fit';
+import { getLineIdWidth } from '../common/lineId';
+import { resolveCondense } from './fit';
 import {
-  measureDirectionStationEnWidth,
-  measureDirectionStationZhWidth,
+  measureStationEnWidth,
+  measureStationZhWidth,
 } from './measure';
-import { getBadgeCanvasSizes } from '../common/canvas';
+import { getCanvasSizes } from '../common/canvas';
 
-const aDirectionCanvasWidth = getBadgeCanvasSizes('a').direction;
+const aDirectionCanvasWidth = getCanvasSizes('a').direction;
 
-describe('resolveDirectionCondense', () => {
+describe('resolveCondense', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(getLineIdBadgeWidth).mockReturnValue(280);
-    vi.mocked(measureDirectionStationZhWidth).mockImplementation(
+    vi.mocked(getLineIdWidth).mockReturnValue(280);
+    vi.mocked(measureStationZhWidth).mockImplementation(
       (name: string, _ls: number, scaleX: number) => name.length * 80 * scaleX,
     );
-    vi.mocked(measureDirectionStationEnWidth).mockImplementation(
+    vi.mocked(measureStationEnWidth).mockImplementation(
       (name: string, _ls: number, scaleX: number) => name.length * 20 * scaleX,
     );
   });
 
   it('keeps initial tiers when content already fits', () => {
-    const result = resolveDirectionCondense({
+    const result = resolveCondense({
       direction: 'l',
       lineId: '3',
       canvasWidth: aDirectionCanvasWidth,
@@ -55,14 +55,14 @@ describe('resolveDirectionCondense', () => {
   });
 
   it('raises tiers via the greedy loop when width overflows', () => {
-    vi.mocked(measureDirectionStationZhWidth).mockImplementation(
+    vi.mocked(measureStationZhWidth).mockImplementation(
       (_name: string, _ls: number, scaleX: number) => 1600 * scaleX,
     );
-    vi.mocked(measureDirectionStationEnWidth).mockImplementation(
+    vi.mocked(measureStationEnWidth).mockImplementation(
       (_name: string, _ls: number, scaleX: number) => 1400 * scaleX,
     );
 
-    const result = resolveDirectionCondense({
+    const result = resolveCondense({
       direction: 'l',
       lineId: '3',
       canvasWidth: aDirectionCanvasWidth,
@@ -77,7 +77,7 @@ describe('resolveDirectionCondense', () => {
   });
 
   it('starts Chinese names of length >= 7 at tier 1', () => {
-    const result = resolveDirectionCondense({
+    const result = resolveCondense({
       direction: 'r',
       lineId: '1',
       canvasWidth: aDirectionCanvasWidth,
@@ -89,10 +89,10 @@ describe('resolveDirectionCondense', () => {
   });
 
   it('returns initial tiers when measured widths are zero', () => {
-    vi.mocked(measureDirectionStationZhWidth).mockReturnValue(0);
-    vi.mocked(measureDirectionStationEnWidth).mockReturnValue(0);
+    vi.mocked(measureStationZhWidth).mockReturnValue(0);
+    vi.mocked(measureStationEnWidth).mockReturnValue(0);
 
-    const result = resolveDirectionCondense({
+    const result = resolveCondense({
       direction: 'l',
       lineId: '3',
       canvasWidth: aDirectionCanvasWidth,

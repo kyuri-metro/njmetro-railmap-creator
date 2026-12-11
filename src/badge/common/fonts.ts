@@ -1,4 +1,4 @@
-export const sansZhFontStack = [
+export const sansZh = [
   '"Microsoft YaHei UI"',
   '"Microsoft YaHei"',
   '"PingFang SC"',
@@ -12,14 +12,14 @@ export const sansZhFontStack = [
   'sans-serif',
 ].join(', ');
 
-export const sansLatinFontStack = [
+export const sansLatin = [
   '"FZHei-B01"',
   'Arial',
   '"Segoe UI"',
   'sans-serif',
 ].join(', ');
 
-export const lineIdFontStack = [
+export const lineId = [
   '"FZHei-B01"',
   'Helvetica',
   '"Helvetica Neue"',
@@ -28,4 +28,4 @@ export const lineIdFontStack = [
   'sans-serif',
 ].join(', ');
 
-export const njmetroDingsFontStack = '"Umamichi\'s Njmetro Dings"';
+export const dings = '"Umamichi\'s Njmetro Dings"';

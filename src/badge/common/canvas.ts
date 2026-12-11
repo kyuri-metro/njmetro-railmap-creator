@@ -13,14 +13,14 @@ export const TRAIN_TYPE_OPTIONS = [
   { value: 'suburban-d', label: '市域D型' },
 ] as const satisfies ReadonlyArray<{ value: TrainType; label: string }>;
 
-export type BadgeCanvasSizes = {
+export type CanvasSizes = {
   currentStation: number;
   direction: number;
   route: number;
   height: number;
 };
 
-const BADGE_CANVAS_BY_TRAIN_TYPE: Record<TrainType, BadgeCanvasSizes> = {
+const BADGE_CANVAS_BY_TRAIN_TYPE: Record<TrainType, CanvasSizes> = {
   a: {
     currentStation: 3322,
     direction: 3972,
@@ -50,6 +50,6 @@ const BADGE_CANVAS_BY_TRAIN_TYPE: Record<TrainType, BadgeCanvasSizes> = {
 export const isTrainType = (raw: unknown): raw is TrainType =>
   typeof raw === 'string' && (TRAIN_TYPES as readonly string[]).includes(raw);
 
-export const getBadgeCanvasSizes = (trainType: TrainType = DEFAULT_TRAIN_TYPE): BadgeCanvasSizes =>
+export const getCanvasSizes = (trainType: TrainType = DEFAULT_TRAIN_TYPE): CanvasSizes =>
   BADGE_CANVAS_BY_TRAIN_TYPE[trainType];
 

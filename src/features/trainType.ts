@@ -1,4 +1,4 @@
-import { getBadgeCanvasSizes, type TrainType } from '../badge/common/canvas';
+import { getCanvasSizes, type TrainType } from '../badge/common/canvas';
 
 export const adjustTotalLengthForTrainTypeChange = (
   previousType: TrainType,
@@ -9,6 +9,6 @@ export const adjustTotalLengthForTrainTypeChange = (
     return Math.max(0, Math.trunc(totalLength));
   }
 
-  const delta = getBadgeCanvasSizes(nextType).route - getBadgeCanvasSizes(previousType).route;
+  const delta = getCanvasSizes(nextType).route - getCanvasSizes(previousType).route;
   return Math.max(0, Math.trunc(totalLength) + delta);
 };

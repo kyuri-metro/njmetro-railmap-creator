@@ -1,28 +1,28 @@
 import type { CSSProperties, ReactElement } from 'react';
-import { getDirectionStationCondenseFromTier } from '../badge/direction/text';
-import { resolveDirectionCondense } from '../badge/direction/fit';
+import { getStationCondenseFromTier } from '../badge/direction/text';
+import { resolveCondense } from '../badge/direction/fit';
 import {
-  directionBadgeAnchors,
-  directionBadgeArrow,
-  directionBadgeChrome,
-  directionBadgeGaps,
-  directionBadgeLabelText,
-  directionBadgeLineBadge,
-  directionBadgeMargins,
-  directionBadgeStationNameDefaultLetterSpacing,
-  directionBadgeStationNameTextLayout,
-  directionBadgeTerminusLayout,
-  type DirectionBadgeStackedTextLayout,
+  anchors,
+  arrow,
+  chrome,
+  gaps,
+  labelText,
+  lineBadge,
+  margins,
+  defaultLetterSpacing,
+  stationNameTextLayout,
+  terminus,
+  type StackedTextLayout,
 } from '../badge/direction/layout';
 import type { GeneratorState } from '../features/generatorSlice';
-import { sansLatinFontStack, sansZhFontStack } from '../badge/common/fonts';
-import { getBadgeCanvasSizes } from '../badge/common/canvas';
+import { sansLatin, sansZh } from '../badge/common/fonts';
+import { getCanvasSizes } from '../badge/common/canvas';
 import {
   formatThroughRunningNotice,
   resolveSegmentIndexForNextStation,
   resolveSegmentTerminusStation,
-} from '../throughRunning';
-import { routeBadgeThroughRunning } from '../routeBadgeLayout';
+} from '../features/throughRunning';
+import { throughRunningSpec } from '../badge/route/layout';
 import { LineIdBadge } from './LineIdBadge';
 import { useSvgPositioner } from './svgPositioning';
 
@@ -31,31 +31,31 @@ type DirectionBadgeProps = {
 };
 
 const zhTextStyle = (letterSpacing?: number): CSSProperties => ({
-  fontFamily: sansZhFontStack,
+  fontFamily: sansZh,
   fill: '#000000',
   letterSpacing: letterSpacing !== undefined ? `${letterSpacing}px` : undefined,
 });
 
 const enTextStyle = (letterSpacing?: number): CSSProperties => ({
-  fontFamily: sansLatinFontStack,
+  fontFamily: sansLatin,
   fill: '#000000',
   letterSpacing: letterSpacing !== undefined ? `${letterSpacing}px` : undefined,
 });
 
 const Arrow = ({ direction }: { direction: 'l' | 'r' }) => {
   const rotation = direction === 'l' ? 0 : 180;
-  const translateX = direction === 'l' ? 0 : directionBadgeArrow.width;
-  const translateY = direction === 'l' ? 0 : directionBadgeArrow.rightwardTranslateY;
+  const translateX = direction === 'l' ? 0 : arrow.width;
+  const translateY = direction === 'l' ? 0 : arrow.rightwardTranslateY;
 
   return (
     <g transform={`translate(${translateX} ${translateY}) rotate(${rotation})`}>
-      <path d={directionBadgeArrow.path} fill="#000000" />
+      <path d={arrow.path} fill="#000000" />
     </g>
   );
 };
 
 const ToLabelBlock = () => {
-  const { zh, en } = directionBadgeLabelText.to;
+  const { zh, en } = labelText.to;
 
   return (
     <g>
@@ -84,10 +84,10 @@ const StationNameBlock = ({
   enTier: number;
   defaultZhLetterSpacing: number;
   defaultEnLetterSpacing: number;
-  layout: DirectionBadgeStackedTextLayout;
+  layout: StackedTextLayout;
 }) => {
-  const zhCondense = getDirectionStationCondenseFromTier(defaultZhLetterSpacing, 'zh', zhTier);
-  const enCondense = getDirectionStationCondenseFromTier(defaultEnLetterSpacing, 'en', enTier);
+  const zhCondense = getStationCondenseFromTier(defaultZhLetterSpacing, 'zh', zhTier);
+  const enCondense = getStationCondenseFromTier(defaultEnLetterSpacing, 'en', enTier);
 
   const zhText = (
     <text
@@ -120,8 +120,8 @@ const StationNameBlock = ({
 };
 
 const LineNameBlock = ({ lineId }: { lineId: string }) => {
-  const layout = directionBadgeStationNameTextLayout.to;
-  const { zh, en } = directionBadgeLabelText.lineName;
+  const layout = stationNameTextLayout.to;
+  const { zh, en } = labelText.lineName;
 
   return (
     <g>
@@ -136,8 +136,8 @@ const LineNameBlock = ({ lineId }: { lineId: string }) => {
 };
 
 const TerminusLabelBlock = () => {
-  const layout = directionBadgeStationNameTextLayout.to;
-  const { zh, en } = directionBadgeLabelText.terminus;
+  const layout = stationNameTextLayout.to;
+  const { zh, en } = labelText.terminus;
 
   return (
     <g>
@@ -164,7 +164,7 @@ const TerminusLabelBlock = () => {
 };
 
 const NextLabelBlock = () => {
-  const { zh, en } = directionBadgeLabelText.next;
+  const { zh, en } = labelText.next;
 
   return (
     <g>
@@ -194,9 +194,9 @@ const NextStationNameBlock = ({
     stationName={stationName}
     zhTier={zhTier}
     enTier={enTier}
-    defaultZhLetterSpacing={directionBadgeStationNameDefaultLetterSpacing.nextZh}
-    defaultEnLetterSpacing={directionBadgeStationNameDefaultLetterSpacing.nextEn}
-    layout={directionBadgeStationNameTextLayout.next}
+    defaultZhLetterSpacing={defaultLetterSpacing.nextZh}
+    defaultEnLetterSpacing={defaultLetterSpacing.nextEn}
+    layout={stationNameTextLayout.next}
   />
 );
 
@@ -209,7 +209,7 @@ const resolveNextIndex = (currentIndex: number, direction: 'l' | 'r'): number =>
 
 export function DirectionBadge({ data }: DirectionBadgeProps) {
   const { stnList, currentStnId, direction, idColor, idTextColor, lineId, trainType, throughRunning } = data;
-  const { direction: canvasWidth, height: canvasHeight } = getBadgeCanvasSizes(trainType);
+  const { direction: canvasWidth, height: canvasHeight } = getCanvasSizes(trainType);
   const { anchor } = useSvgPositioner(canvasWidth, canvasHeight, data);
 
   const isRightward = direction === 'r';
@@ -250,21 +250,21 @@ export function DirectionBadge({ data }: DirectionBadgeProps) {
           'through-running-notice',
           <text
             x="0"
-            y={routeBadgeThroughRunning.noticeFontSize}
+            y={throughRunningSpec.noticeFontSize}
             textAnchor={noticeAnchorEnd ? 'end' : 'start'}
-            fontSize={`${routeBadgeThroughRunning.noticeFontSize}px`}
+            fontSize={`${throughRunningSpec.noticeFontSize}px`}
             style={{ ...zhTextStyle(), fill: '#000000' }}
           >
             {throughNotice}
           </text>,
           noticeAnchorEnd
             ? {
-                right: routeBadgeThroughRunning.noticeInsetX,
-                top: routeBadgeThroughRunning.noticeBaselineY - routeBadgeThroughRunning.noticeFontSize,
+                right: throughRunningSpec.noticeInsetX,
+                top: throughRunningSpec.noticeBaselineY - throughRunningSpec.noticeFontSize,
               }
             : {
-                left: routeBadgeThroughRunning.noticeInsetX,
-                top: routeBadgeThroughRunning.noticeBaselineY - routeBadgeThroughRunning.noticeFontSize,
+                left: throughRunningSpec.noticeInsetX,
+                top: throughRunningSpec.noticeBaselineY - throughRunningSpec.noticeFontSize,
               },
         )
       : null;
@@ -281,25 +281,25 @@ export function DirectionBadge({ data }: DirectionBadgeProps) {
         <rect
           id="button-line"
           x="0"
-          y={canvasHeight - directionBadgeChrome.buttonLineHeight}
+          y={canvasHeight - chrome.buttonLineHeight}
           width={canvasWidth}
-          height={directionBadgeChrome.buttonLineHeight}
+          height={chrome.buttonLineHeight}
           fill={idColor}
         />
 
-        {anchor('line-badge', <LineIdBadge lineId={lineId} color={idColor} textColor={idTextColor} height={directionBadgeLineBadge.height} />, {
-          left: directionBadgeTerminusLayout.lineBadgeLeft,
-          top: directionBadgeLineBadge.top,
+        {anchor('line-badge', <LineIdBadge lineId={lineId} color={idColor} textColor={idTextColor} height={lineBadge.height} />, {
+          left: terminus.lineBadgeLeft,
+          top: lineBadge.top,
         })}
 
         {anchor('line-name', <LineNameBlock lineId={lineId} />, {
-          left: { to: 'line-badge', edge: 'right', gap: directionBadgeGaps.lineBadge },
-          top: directionBadgeTerminusLayout.lineNameTop,
+          left: { to: 'line-badge', edge: 'right', gap: gaps.lineBadge },
+          top: terminus.lineNameTop,
         })}
 
         {anchor('terminus-label', <TerminusLabelBlock />, {
-          right: { edge: 'right', gap: directionBadgeTerminusLayout.terminusLabelRightGap },
-          top: directionBadgeTerminusLayout.terminusLabelTop,
+          right: { edge: 'right', gap: terminus.terminusLabelRightGap },
+          top: terminus.terminusLabelTop,
         })}
 
         {noticeAnchor}
@@ -307,7 +307,7 @@ export function DirectionBadge({ data }: DirectionBadgeProps) {
     );
   }
 
-  const condenseTiers = resolveDirectionCondense({
+  const condenseTiers = resolveCondense({
     direction,
     lineId: displayLineId,
     canvasWidth,
@@ -326,20 +326,20 @@ export function DirectionBadge({ data }: DirectionBadgeProps) {
       <rect
         id="button-line"
         x="0"
-        y={canvasHeight - directionBadgeChrome.buttonLineHeight}
+        y={canvasHeight - chrome.buttonLineHeight}
         width={canvasWidth}
-        height={directionBadgeChrome.buttonLineHeight}
+        height={chrome.buttonLineHeight}
         fill={idColor}
       />
 
       {isRightward
         ? anchor('next-label', <NextLabelBlock />, {
-            left: directionBadgeMargins.left,
-            top: directionBadgeAnchors.nextLabelTop,
+            left: margins.left,
+            top: anchors.nextLabelTop,
           })
         : anchor('arrow', <Arrow direction={direction} />, {
-            left: directionBadgeMargins.left,
-            top: directionBadgeAnchors.arrowTop,
+            left: margins.left,
+            top: anchors.arrowTop,
           })}
 
       {isRightward
@@ -352,23 +352,23 @@ export function DirectionBadge({ data }: DirectionBadgeProps) {
               enTier={condenseTiers.nextEn}
             />,
             {
-              left: { to: 'next-label', edge: 'right', gap: directionBadgeGaps.nextSection },
-              top: directionBadgeAnchors.nextStationTop,
+              left: { to: 'next-label', edge: 'right', gap: gaps.nextSection },
+              top: anchors.nextStationTop,
             },
           )
-        : anchor('line-badge', <LineIdBadge lineId={displayLineId} color={idColor} textColor={idTextColor} height={directionBadgeLineBadge.height} />, {
-            left: { to: 'arrow', edge: 'right', gap: directionBadgeGaps.arrow },
-            top: directionBadgeLineBadge.top,
+        : anchor('line-badge', <LineIdBadge lineId={displayLineId} color={idColor} textColor={idTextColor} height={lineBadge.height} />, {
+            left: { to: 'arrow', edge: 'right', gap: gaps.arrow },
+            top: lineBadge.top,
           })}
 
       {isRightward
-        ? anchor('line-badge', <LineIdBadge lineId={displayLineId} color={idColor} textColor={idTextColor} height={directionBadgeLineBadge.height} />, {
-            right: { to: 'to-label', edge: 'left', gap: directionBadgeGaps.lineBadge },
-            top: directionBadgeLineBadge.top,
+        ? anchor('line-badge', <LineIdBadge lineId={displayLineId} color={idColor} textColor={idTextColor} height={lineBadge.height} />, {
+            right: { to: 'to-label', edge: 'left', gap: gaps.lineBadge },
+            top: lineBadge.top,
           })
         : anchor('to-label', <ToLabelBlock />, {
-            left: { to: 'line-badge', edge: 'right', gap: directionBadgeGaps.lineBadge },
-            top: directionBadgeAnchors.toLabelTop,
+            left: { to: 'line-badge', edge: 'right', gap: gaps.lineBadge },
+            top: anchors.toLabelTop,
           })}
 
       {anchor(
@@ -378,33 +378,33 @@ export function DirectionBadge({ data }: DirectionBadgeProps) {
           stationName={safeToStation.chName}
           zhTier={condenseTiers.toZh}
           enTier={condenseTiers.toEn}
-          defaultZhLetterSpacing={directionBadgeStationNameDefaultLetterSpacing.toZh}
-          defaultEnLetterSpacing={directionBadgeStationNameDefaultLetterSpacing.toEn}
-          layout={directionBadgeStationNameTextLayout.to}
+          defaultZhLetterSpacing={defaultLetterSpacing.toZh}
+          defaultEnLetterSpacing={defaultLetterSpacing.toEn}
+          layout={stationNameTextLayout.to}
         />,
         isRightward
           ? {
-              right: { to: 'arrow', edge: 'left', gap: directionBadgeGaps.arrow },
-              top: directionBadgeAnchors.toStationTop,
+              right: { to: 'arrow', edge: 'left', gap: gaps.arrow },
+              top: anchors.toStationTop,
             }
           : {
-              left: { to: 'to-label', edge: 'right', gap: directionBadgeGaps.stationLabel },
-              top: directionBadgeAnchors.toStationTop,
+              left: { to: 'to-label', edge: 'right', gap: gaps.stationLabel },
+              top: anchors.toStationTop,
             },
       )}
 
       {isRightward
         ? anchor('to-label', <ToLabelBlock />, {
-            right: { to: 'to-station-name', edge: 'left', gap: directionBadgeGaps.stationLabel },
-            top: directionBadgeAnchors.toLabelTop,
+            right: { to: 'to-station-name', edge: 'left', gap: gaps.stationLabel },
+            top: anchors.toLabelTop,
           })
         : anchor('next-label', <NextLabelBlock />, {
-            right: { to: 'next-station-name', edge: 'left', gap: directionBadgeGaps.nextSection },
-            top: directionBadgeAnchors.nextLabelTop,
+            right: { to: 'next-station-name', edge: 'left', gap: gaps.nextSection },
+            top: anchors.nextLabelTop,
           })}
 
       {isRightward
-        ? anchor('arrow', <Arrow direction={direction} />, { right: directionBadgeMargins.right, top: directionBadgeAnchors.arrowTop })
+        ? anchor('arrow', <Arrow direction={direction} />, { right: margins.right, top: anchors.arrowTop })
         : anchor(
             'next-station-name',
             <NextStationNameBlock
@@ -414,8 +414,8 @@ export function DirectionBadge({ data }: DirectionBadgeProps) {
               enTier={condenseTiers.nextEn}
             />,
             {
-              right: directionBadgeMargins.right,
-              top: directionBadgeAnchors.nextStationTop,
+              right: margins.right,
+              top: anchors.nextStationTop,
             },
           )}
 
@@ -423,5 +423,6 @@ export function DirectionBadge({ data }: DirectionBadgeProps) {
     </svg>,
   );
 }
+
 
 

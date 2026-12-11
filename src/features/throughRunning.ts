@@ -1,5 +1,5 @@
-import { resolveLineNumber } from './badge/common/lineId';
-import type { StationItem, TrainDirection } from './features/generatorSlice';
+import { resolveLineNumber } from '../badge/common/lineId';
+import type { StationItem, TrainDirection } from './generatorSlice';
 
 export type ThroughRunningSegment = {
   lineId: string;

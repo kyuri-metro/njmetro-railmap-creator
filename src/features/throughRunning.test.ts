@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { StationItem } from './features/generatorSlice';
+import type { StationItem } from './generatorSlice';
 import {
   buildSegmentEndBlocks,
   formatThroughRunningNotice,

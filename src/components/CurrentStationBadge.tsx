@@ -1,36 +1,36 @@
 import type { CSSProperties } from 'react';
-import { getCurrentStationBadgeEnCondense, getCurrentStationBadgeZhCondense } from '../badge/current/text';
+import { getEnCondense, getZhCondense } from '../badge/current/text';
 import { enText, stripe, zhText } from '../badge/current/layout';
 import type { GeneratorState } from '../features/generatorSlice';
-import { sansLatinFontStack, sansZhFontStack } from '../badge/common/fonts';
-import { getBadgeCanvasSizes } from '../badge/common/canvas';
+import { sansLatin, sansZh } from '../badge/common/fonts';
+import { getCanvasSizes } from '../badge/common/canvas';
 
 type CurrentStationBadgeProps = Readonly<{
   data: GeneratorState;
 }>;
 
 const zhTextStyle = (letterSpacing?: number): CSSProperties => ({
-  fontFamily: sansZhFontStack,
+  fontFamily: sansZh,
   fill: '#000000',
   letterSpacing: letterSpacing !== undefined ? `${letterSpacing}px` : undefined,
 });
 
 const enTextStyle = (letterSpacing?: number): CSSProperties => ({
-  fontFamily: sansLatinFontStack,
+  fontFamily: sansLatin,
   fill: '#000000',
   letterSpacing: letterSpacing !== undefined ? `${letterSpacing}px` : undefined,
 });
 
 export function CurrentStationBadge({ data }: CurrentStationBadgeProps) {
   const { stnList, currentStnId, idColor, trainType } = data;
-  const { currentStation: width, height } = getBadgeCanvasSizes(trainType);
+  const { currentStation: width, height } = getCanvasSizes(trainType);
   const currentStation = stnList.find((station) => station.id === currentStnId) ?? stnList[0] ?? null;
   const safeStation = currentStation ?? {
     chName: '请添加站点',
     enName: 'Please add a station',
   };
-  const zhCondense = getCurrentStationBadgeZhCondense(safeStation.chName, 13);
-  const enCondense = getCurrentStationBadgeEnCondense(safeStation.enName, 3);
+  const zhCondense = getZhCondense(safeStation.chName, 13);
+  const enCondense = getEnCondense(safeStation.enName, 3);
 
   return (
     <svg viewBox={`0 0 ${width} ${height}`} className="badge-svg" role="img" aria-label="当前站贴纸">

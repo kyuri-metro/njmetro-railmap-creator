@@ -1,6 +1,6 @@
-export type BadgeTextCondenseConfig = {
+export type TextCondenseConfig = {
   letterSpacing: number | undefined;
   transform: string | undefined;
 };
 
-export const scaleTransform = (scaleX: number): string => `scale(${scaleX}, 1)`;
+export const scaleXTransform = (scaleX: number): string => `scale(${scaleX}, 1)`;

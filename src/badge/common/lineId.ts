@@ -17,7 +17,7 @@ export const resolveLineNumber = (lineId: string): NjMetroLineId | null => {
   return null;
 };
 
-export const getLineIdBadgeWidth = (lineId: string, height: number) => {
+export const getLineIdWidth = (lineId: string, height: number) => {
   const lineNumber = resolveLineNumber(lineId);
 
   if (lineNumber === null) {

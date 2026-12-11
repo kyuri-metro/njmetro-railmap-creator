@@ -1,28 +1,29 @@
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement } from 'react';
-import { getRouteZhNameCondense, type BadgeTextCondenseConfig } from '../badgeTextCondense';
+import { getZhCondense } from '../badge/route/text';
+import type { TextCondenseConfig } from '../badge/common/text';
 import type { GeneratorState, StationItem, TransferLine } from '../features/generatorSlice';
-import { njmetroDingsFontStack, sansLatinFontStack, sansZhFontStack } from '../badge/common/fonts';
-import { getLineIdBadgeWidth } from '../badge/common/lineId';
-import { measureBadgeTextWidth } from '../badge/common/measureText';
+import { dings, sansLatin, sansZh } from '../badge/common/fonts';
+import { getLineIdWidth } from '../badge/common/lineId';
+import { measureTextWidth } from '../badge/common/measureText';
 import {
-  routeBadgeCurrentCard,
-  routeBadgeDirectionArrow,
-  routeBadgeDirectionArrowScale,
-  routeBadgeGaps,
-  routeBadgeLayoutOffsetX,
-  routeBadgeLine,
-  routeBadgeStationRadii,
-  routeBadgeTransferIcon,
-  routeBadgeTransferLineId,
-  routeBadgeThroughRunning,
-} from '../routeBadgeLayout';
-import { getBadgeCanvasSizes } from '../badge/common/canvas';
+  currentCard,
+  arrow,
+  arrowScale,
+  gaps,
+  layoutOffsetX,
+  line,
+  radii,
+  transferIcon,
+  transferLineId,
+  throughRunningSpec,
+} from '../badge/route/layout';
+import { getCanvasSizes } from '../badge/common/canvas';
 import {
   buildSegmentEndBlocks,
   formatThroughRunningNotice,
   isTwoDigitLineId,
   type SegmentEndBlock,
-} from '../throughRunning';
+} from '../features/throughRunning';
 import { LineIdBadge } from './LineIdBadge';
 import { useSvgPositioner } from './svgPositioning';
 import { getDebugCase } from '../debugCases';
@@ -32,13 +33,13 @@ type RouteBadgeProps = Readonly<{
 }>;
 
 const zhTextStyle = (letterSpacing?: number, fill = '#000000'): CSSProperties => ({
-  fontFamily: sansZhFontStack,
+  fontFamily: sansZh,
   fill,
   letterSpacing: letterSpacing !== undefined ? `${letterSpacing}px` : undefined,
 });
 
 const enTextStyle = (letterSpacing?: number, fill = '#000000'): CSSProperties => ({
-  fontFamily: sansLatinFontStack,
+  fontFamily: sansLatin,
   fill,
   letterSpacing: letterSpacing ? `${letterSpacing}px` : undefined,
 });
@@ -78,7 +79,7 @@ const RouteZhNameRow = ({
   stationTypeIcon,
 }: {
   chName: string;
-  condense: BadgeTextCondenseConfig;
+  condense: TextCondenseConfig;
   fill?: string;
   letterSpacing: number | undefined;
   stationTypeIcon: string | null;
@@ -95,15 +96,15 @@ const RouteZhNameRow = ({
         style={zhTextStyle(letterSpacing, fill)}
         transform={condense.transform}
       >
-        {stationTypeIcon ? <tspan fontFamily={njmetroDingsFontStack}>{stationTypeIcon}</tspan> : null}
+        {stationTypeIcon ? <tspan fontFamily={dings}>{stationTypeIcon}</tspan> : null}
         {chName}
       </text>
     );
   }
 
   const spacing = letterSpacing ?? 0;
-  const iconWidth = measureBadgeTextWidth(stationTypeIcon, njmetroDingsFontStack, routeZhNameFontSize);
-  const nameWidth = measureBadgeTextWidth(chName, sansZhFontStack, routeZhNameFontSize, spacing, scaleX);
+  const iconWidth = measureTextWidth(stationTypeIcon, dings, routeZhNameFontSize);
+  const nameWidth = measureTextWidth(chName, sansZh, routeZhNameFontSize, spacing, scaleX);
   const totalWidth = iconWidth + spacing + nameWidth;
   const originX = -totalWidth / 2;
   const nameTranslateX = originX + iconWidth + spacing;
@@ -115,7 +116,7 @@ const RouteZhNameRow = ({
         y={routeZhNameFontSize}
         textAnchor="start"
         fontSize={`${routeZhNameFontSize}px`}
-        style={{ fontFamily: njmetroDingsFontStack, fill }}
+        style={{ fontFamily: dings, fill }}
       >
         {stationTypeIcon}
       </text>
@@ -134,31 +135,31 @@ const RouteZhNameRow = ({
   );
 };
 
-const lineCenterY = routeBadgeLine.centerY;
-const lineThickness = routeBadgeLine.thickness;
-const smallStationRadius = routeBadgeStationRadii.small;
-const endStationRadius = routeBadgeStationRadii.endOuter;
-const endStationInnerRadius = routeBadgeStationRadii.endInner;
-const currentOuterRadius = routeBadgeStationRadii.currentOuter;
-const currentInnerRadius = routeBadgeStationRadii.currentInner;
-const directionArrowBaseWidth = routeBadgeDirectionArrow.baseWidth;
-const directionArrowBaseHeight = routeBadgeDirectionArrow.baseHeight;
-const directionArrowGap = routeBadgeDirectionArrow.gap;
-const directionArrowScale = routeBadgeDirectionArrowScale;
-const routeLayoutOffsetX = routeBadgeLayoutOffsetX;
-const topLabelGap = routeBadgeGaps.topLabel;
-const bottomLabelGap = routeBadgeGaps.bottomLabel;
-const currentCardConnectorHeight = routeBadgeCurrentCard.connectorHeight;
-const currentCardGap = routeBadgeCurrentCard.gap;
-const currentCardHorizontalPadding = routeBadgeCurrentCard.horizontalPadding;
-const currentCardTopPadding = routeBadgeCurrentCard.topPadding;
-const currentCardBottomPadding = routeBadgeCurrentCard.bottomPadding;
-const transferIconViewBoxX = routeBadgeTransferIcon.viewBoxX;
-const transferIconViewBoxWidth = routeBadgeTransferIcon.viewBoxWidth;
-const transferIconViewBoxHeight = routeBadgeTransferIcon.viewBoxHeight;
-const transferIconColor = routeBadgeTransferIcon.color;
-const currentStationAccent = routeBadgeCurrentCard.accent;
-const transferIconPath = routeBadgeTransferIcon.path;
+const lineCenterY = line.centerY;
+const lineThickness = line.thickness;
+const smallStationRadius = radii.small;
+const endStationRadius = radii.endOuter;
+const endStationInnerRadius = radii.endInner;
+const currentOuterRadius = radii.currentOuter;
+const currentInnerRadius = radii.currentInner;
+const directionArrowBaseWidth = arrow.baseWidth;
+const directionArrowBaseHeight = arrow.baseHeight;
+const directionArrowGap = arrow.gap;
+const directionArrowScale = arrowScale;
+const routeLayoutOffsetX = layoutOffsetX;
+const topLabelGap = gaps.topLabel;
+const bottomLabelGap = gaps.bottomLabel;
+const currentCardConnectorHeight = currentCard.connectorHeight;
+const currentCardGap = currentCard.gap;
+const currentCardHorizontalPadding = currentCard.horizontalPadding;
+const currentCardTopPadding = currentCard.topPadding;
+const currentCardBottomPadding = currentCard.bottomPadding;
+const transferIconViewBoxX = transferIcon.viewBoxX;
+const transferIconViewBoxWidth = transferIcon.viewBoxWidth;
+const transferIconViewBoxHeight = transferIcon.viewBoxHeight;
+const transferIconColor = transferIcon.color;
+const currentStationAccent = currentCard.accent;
+const transferIconPath = transferIcon.path;
 
 const StationAnchorPoint = () => <rect x="-0.5" y="-0.5" width="1" height="1" fill="transparent" />;
 
@@ -198,7 +199,7 @@ const DirectionArrow = ({ direction }: { direction: 'l' | 'r' }) => {
 
   return (
     <g transform={`translate(${translateX} ${translateY}) rotate(${rotation}) scale(${directionArrowScale})`}>
-      <path d={routeBadgeDirectionArrow.path} fill="#000000" />
+      <path d={arrow.path} fill="#000000" />
     </g>
   );
 };
@@ -235,10 +236,10 @@ const TransferStationIcon = ({
 };
 
 const TransferBadgeGroup = ({ lines }: { lines: TransferLine[] }) => {
-  const gap = routeBadgeTransferLineId.gap;
-  const badgeHeight = routeBadgeTransferLineId.badgeHeight;
+  const gap = transferLineId.gap;
+  const badgeHeight = transferLineId.badgeHeight;
   const supportedLines = lines
-    .map((line) => ({ line, width: getLineIdBadgeWidth(line.id, badgeHeight) }))
+    .map((line) => ({ line, width: getLineIdWidth(line.id, badgeHeight) }))
     .filter((entry): entry is { line: TransferLine; width: number } => entry.width !== null);
   const widths = supportedLines.map((entry) => entry.width);
   const totalWidth = widths.reduce((sum, width) => sum + width, 0) + gap * Math.max(supportedLines.length - 1, 0);
@@ -276,7 +277,7 @@ const ThroughChevronStack = ({
     chevronRotateRight,
     chevronStep,
     chevronOpacities,
-  } = routeBadgeThroughRunning;
+  } = throughRunningSpec;
   const theta = pointingLeft ? chevronRotateLeft : chevronRotateRight;
 
   return (
@@ -302,7 +303,7 @@ const SegmentEndBadge = ({
   color: string;
   textColor: string;
 }) => {
-  const height = routeBadgeThroughRunning.badgeHeight;
+  const height = throughRunningSpec.badgeHeight;
 
   return (
     <g transform={`translate(0 ${-height / 2})`}>
@@ -314,9 +315,9 @@ const SegmentEndBadge = ({
 const ThroughRunningNoticeText = ({ text, anchorEnd }: { text: string; anchorEnd: boolean }) => (
   <text
     x="0"
-    y={routeBadgeThroughRunning.noticeFontSize}
+    y={throughRunningSpec.noticeFontSize}
     textAnchor={anchorEnd ? 'end' : 'start'}
-    fontSize={`${routeBadgeThroughRunning.noticeFontSize}px`}
+    fontSize={`${throughRunningSpec.noticeFontSize}px`}
     style={zhTextStyle(undefined, '#000000')}
   >
     {text}
@@ -324,7 +325,7 @@ const ThroughRunningNoticeText = ({ text, anchorEnd }: { text: string; anchorEnd
 );
 
 const StationTextBlock = ({ showStationTypeIcons, station }: { showStationTypeIcons: boolean; station: StationItem }) => {
-  const zhNameCondenseConfig = getRouteZhNameCondense(station.chName);
+  const zhNameCondenseConfig = getZhCondense(station.chName);
   const stationTypeIcon = showStationTypeIcons ? getStationTypeIcon(station.type) : null;
 
   return (
@@ -344,7 +345,7 @@ const StationTextBlock = ({ showStationTypeIcons, station }: { showStationTypeIc
 
 const CurrentStationCardTextBlock = ({ showStationTypeIcons, station }: { showStationTypeIcons: boolean; station: StationItem }) => {
   const shouldCondenseZhName = station.chName.length >= 7;
-  const zhNameCondenseConfig = getRouteZhNameCondense(station.chName);
+  const zhNameCondenseConfig = getZhCondense(station.chName);
   const stationTypeIcon = showStationTypeIcons ? getStationTypeIcon(station.type) : null;
   const textColor = '#ffffff';
 
@@ -561,7 +562,7 @@ export function RouteBadge({ data }: RouteBadgeProps) {
     trainType,
     throughRunning,
   } = data;
-  const { route: width, height } = getBadgeCanvasSizes(trainType);
+  const { route: width, height } = getCanvasSizes(trainType);
   const { anchor } = useSvgPositioner(width, height, data);
   const debugCase = getDebugCase();
   const transferIconSymbolId = useId().replaceAll(':', '');
@@ -578,7 +579,7 @@ export function RouteBadge({ data }: RouteBadgeProps) {
   const inactiveSegmentWidth = Math.max(0, lineLength - activeSegmentWidth);
   const hasThroughRunning = throughRunning !== null;
   const effectiveLineCenterY =
-    lineCenterY + (hasThroughRunning ? routeBadgeThroughRunning.lineOffsetY : 0);
+    lineCenterY + (hasThroughRunning ? throughRunningSpec.lineOffsetY : 0);
   const lineCenterYOffset = effectiveLineCenterY - height / 2;
   const routeContentOffsetX = direction === 'l' ? routeLayoutOffsetX : -routeLayoutOffsetX;
   const terminusMarkerRadius = currentIndex !== -1 && safeCurrentIndex === terminusIndex ? currentOuterRadius : endStationRadius;
@@ -596,8 +597,8 @@ export function RouteBadge({ data }: RouteBadgeProps) {
       : null;
   const noticeAnchorEnd = direction === 'r';
   const markerCenterY = -throughIconHeight;
-  const badgeHeight = routeBadgeThroughRunning.badgeHeight;
-  const pairGap = routeBadgeThroughRunning.pairGap;
+  const badgeHeight = throughRunningSpec.badgeHeight;
+  const pairGap = throughRunningSpec.pairGap;
   const getTransferStationIconColor = (index: number) => {
     if (index === safeCurrentIndex) {
       return currentStationAccent;
@@ -724,13 +725,13 @@ export function RouteBadge({ data }: RouteBadgeProps) {
 
         if (blocks.length === 1) {
           const block = blocks[0]!;
-          if (getLineIdBadgeWidth(block.lineId, badgeHeight) === null) {
+          if (getLineIdWidth(block.lineId, badgeHeight) === null) {
             return [];
           }
           const pointingLeft = block.side === 'towardStart';
           const chevronGap = isTwoDigitLineId(block.lineId)
-            ? routeBadgeThroughRunning.gap2digits
-            : routeBadgeThroughRunning.gap1digit;
+            ? throughRunningSpec.gap2digits
+            : throughRunningSpec.gap1digit;
           const badgeId = `segment-end-badge-${stationIndex}`;
           const chevronColor = idColor;
 
@@ -758,8 +759,8 @@ export function RouteBadge({ data }: RouteBadgeProps) {
           return [];
         }
         if (
-          getLineIdBadgeWidth(startBlock.lineId, badgeHeight) === null ||
-          getLineIdBadgeWidth(endBlock.lineId, badgeHeight) === null
+          getLineIdWidth(startBlock.lineId, badgeHeight) === null ||
+          getLineIdWidth(endBlock.lineId, badgeHeight) === null
         ) {
           return [];
         }
@@ -767,11 +768,11 @@ export function RouteBadge({ data }: RouteBadgeProps) {
         const startBadgeId = `segment-end-badge-${stationIndex}-start`;
         const endBadgeId = `segment-end-badge-${stationIndex}-end`;
         const startChevronGap = isTwoDigitLineId(startBlock.lineId)
-          ? routeBadgeThroughRunning.gap2digits
-          : routeBadgeThroughRunning.gap1digit;
+          ? throughRunningSpec.gap2digits
+          : throughRunningSpec.gap1digit;
         const endChevronGap = isTwoDigitLineId(endBlock.lineId)
-          ? routeBadgeThroughRunning.gap2digits
-          : routeBadgeThroughRunning.gap1digit;
+          ? throughRunningSpec.gap2digits
+          : throughRunningSpec.gap1digit;
 
         return [
           anchor(startBadgeId, <SegmentEndBadge lineId={startBlock.lineId} color={idColor} textColor={idTextColor} />, {
@@ -807,16 +808,17 @@ export function RouteBadge({ data }: RouteBadgeProps) {
             <ThroughRunningNoticeText text={throughNotice} anchorEnd={noticeAnchorEnd} />,
             noticeAnchorEnd
               ? {
-                  right: routeBadgeThroughRunning.noticeInsetX,
-                  top: routeBadgeThroughRunning.noticeBaselineY - routeBadgeThroughRunning.noticeFontSize,
+                  right: throughRunningSpec.noticeInsetX,
+                  top: throughRunningSpec.noticeBaselineY - throughRunningSpec.noticeFontSize,
                 }
               : {
-                  left: routeBadgeThroughRunning.noticeInsetX,
-                  top: routeBadgeThroughRunning.noticeBaselineY - routeBadgeThroughRunning.noticeFontSize,
+                  left: throughRunningSpec.noticeInsetX,
+                  top: throughRunningSpec.noticeBaselineY - throughRunningSpec.noticeFontSize,
                 },
           )
         : null}
     </svg>,
   );
 }
+
 

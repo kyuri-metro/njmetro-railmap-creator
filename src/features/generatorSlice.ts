@@ -2,7 +2,7 @@ import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import { getBuiltinOpenedStationsByLineId } from '../builtinOpenedLineStations';
 import { normalizeTransferLines } from '../normalizeTransfer';
 import { getNjmetroLineBackgroundColor, getNjmetroLineForegroundColor } from '../njmetroLinePalette';
-import { DEFAULT_THROUGH_ICON_HEIGHT } from '../routeBadgeLayout';
+import { DEFAULT_THROUGH_ICON_HEIGHT } from '../badge/route/layout';
 import { DEFAULT_TRAIN_TYPE, type TrainType } from '../badge/common/canvas';
 import { adjustTotalLengthForTrainTypeChange } from './trainType';
 import {
@@ -10,7 +10,7 @@ import {
   remapThroughRunningAfterStationDelete,
   reverseThroughRunning,
   type ThroughRunningConfig,
-} from '../throughRunning';
+} from './throughRunning';
 
 export type TransferLine = {
   id: string;
@@ -31,7 +31,7 @@ export type StationItem = {
 export type TrainDirection = 'l' | 'r';
 
 export type { TrainType };
-export type { ThroughRunningConfig, ThroughRunningSegment } from '../throughRunning';
+export type { ThroughRunningConfig, ThroughRunningSegment } from './throughRunning';
 
 export type GeneratorState = {
   stnList: StationItem[];

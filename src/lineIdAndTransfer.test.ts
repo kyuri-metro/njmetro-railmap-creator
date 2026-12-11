@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { getLineIdBadgeWidth, resolveLineNumber } from './badge/common/lineId';
+import { getLineIdWidth, resolveLineNumber } from './badge/common/lineId';
 import { normalizeTransferLine, normalizeTransferLines } from './normalizeTransfer';
-import { getRouteZhNameCondense } from './badgeTextCondense';
+import { getZhCondense } from './badge/route/text';
 
-describe('lineIdBadgeMetrics', () => {
+describe('badge/common/lineId', () => {
   it('resolves supported line numbers', () => {
     expect(resolveLineNumber('3')).toBe(3);
     expect(resolveLineNumber('s8')).toBe('S8');
@@ -11,11 +11,11 @@ describe('lineIdBadgeMetrics', () => {
   });
 
   it('returns null width for unsupported ids', () => {
-    expect(getLineIdBadgeWidth('not-a-line', 100)).toBeNull();
+    expect(getLineIdWidth('not-a-line', 100)).toBeNull();
   });
 
   it('returns positive width for supported ids', () => {
-    expect(getLineIdBadgeWidth('3', 100)).toBeGreaterThan(0);
+    expect(getLineIdWidth('3', 100)).toBeGreaterThan(0);
   });
 });
 
@@ -45,11 +45,12 @@ describe('normalizeTransfer', () => {
   });
 });
 
-describe('getRouteZhNameCondense', () => {
+describe('getZhCondense', () => {
   it('scales long names', () => {
-    expect(getRouteZhNameCondense('甲').letterSpacing).toBe(4);
-    expect(getRouteZhNameCondense('一二三四五六七').transform).toBe('scale(0.8, 1)');
-    expect(getRouteZhNameCondense('一二三四五六七八九十ABCD').transform).toBe('scale(0.5, 1)');
+    expect(getZhCondense('甲').letterSpacing).toBe(4);
+    expect(getZhCondense('一二三四五六七').transform).toBe('scale(0.8, 1)');
+    expect(getZhCondense('一二三四五六七八九十ABCD').transform).toBe('scale(0.5, 1)');
   });
 });
+
 

@@ -1,6 +1,6 @@
-import type { StationItem } from './features/generatorSlice';
+import type { StationItem } from '../../features/generatorSlice';
 
-export type SegmentTransferFlipHint = Readonly<{
+export type SegmentFlipHint = Readonly<{
   showHint: true;
   stationIndex: number;
   
@@ -31,11 +31,11 @@ const listSegmentTransferLabelConflicts = (
   return conflicts;
 };
 
-export const resolveSegmentTransferFlipHint = (
+export const resolveSegmentFlipHint = (
   stations: readonly StationItem[],
   flipFirstStationVertical: boolean,
   segmentEndStationIndices: ReadonlySet<number>,
-): SegmentTransferFlipHint => {
+): SegmentFlipHint => {
   const current = listSegmentTransferLabelConflicts(
     stations,
     flipFirstStationVertical,

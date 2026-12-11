@@ -146,7 +146,7 @@ import {
   type StationType,
   type TransferLine,
 } from './features/generatorSlice';
-import { DEFAULT_THROUGH_ICON_HEIGHT } from './routeBadgeLayout';
+import { DEFAULT_THROUGH_ICON_HEIGHT } from './badge/route/layout';
 import {
   backupPersistedWorkspaceRaw,
   parsePersistedWorkspace,
@@ -195,7 +195,7 @@ import {
   useFloating,
   useInteractions,
 } from '@floating-ui/react';
-import { validateThroughRunning, type ThroughRunningConfig, type ThroughRunningSegment } from './throughRunning';
+import { validateThroughRunning, type ThroughRunningConfig, type ThroughRunningSegment } from './features/throughRunning';
 import { store, UndoActionCreators } from './store';
 
 const docsReferenceUrl = 'https://github.com/kyuri-metro/njmetro-railmap-creator/tree/main/docs';
