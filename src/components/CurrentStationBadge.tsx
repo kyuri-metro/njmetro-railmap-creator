@@ -25,8 +25,8 @@ export function CurrentStationBadge({ data }: CurrentStationBadgeProps) {
   const { currentStation: width, height } = getBadgeCanvasSizes(trainType);
   const currentStation = stnList.find((station) => station.id === currentStnId) ?? stnList[0] ?? null;
   const safeStation = currentStation ?? {
-    chName: '不存在或未定义',
-    enName: 'Bucunzai Huo Weidingyi',
+    chName: '请添加站点',
+    enName: 'Please add a station',
   };
   const zhCondense = getCurrentStationBadgeZhCondense(safeStation.chName, 13);
   const enCondense = getCurrentStationBadgeEnCondense(safeStation.enName, 3);
@@ -63,3 +63,4 @@ export function CurrentStationBadge({ data }: CurrentStationBadgeProps) {
     </svg>
   );
 }
+

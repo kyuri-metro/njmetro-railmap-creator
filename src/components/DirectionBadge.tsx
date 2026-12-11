@@ -241,8 +241,8 @@ export function DirectionBadge({ data }: DirectionBadgeProps) {
     <div className="direction-badge-preview-wrap">{svg}</div>
   );
 
-  const safeToStation = toStation ?? { chName: '不存在或未定义', enName: 'Bucunzai Huo Weidingyi' };
-  const safeNextStation = nextStation ?? { chName: '不存在或未定义', enName: 'Bucunzai Huo Weidingyi' };
+  const safeToStation = toStation ?? { chName: '请添加站点', enName: 'Please add a station' };
+  const safeNextStation = nextStation ?? { chName: '请添加站点', enName: 'Please add a station' };
 
   const noticeAnchor =
     throughNotice !== null

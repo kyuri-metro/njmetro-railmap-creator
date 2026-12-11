@@ -121,6 +121,7 @@ import {
   type SvgLayoutDiagnostic,
 } from './components/svgPositioning';
 import { KYURI_METRO_STUDIO_IFRAME_ORIGIN } from './config/kyuriMetroStudioIframe';
+import { getDebugCase } from './debugCases';
 import { KYURI_RMG_IFRAME_ORIGIN } from './config/kyuriRmgIframe';
 import type { BuiltinStationNetwork } from './features/builtinStationNetwork';
 import {
@@ -148,6 +149,7 @@ import {
 import { DEFAULT_THROUGH_ICON_HEIGHT } from './routeBadgeLayout';
 import {
   backupPersistedWorkspaceRaw,
+  parsePersistedWorkspace,
   readPersistedWorkspace,
   writePersistedWorkspace,
 } from './features/workspacePersistence';
@@ -1663,6 +1665,7 @@ const CarbonGeneratorSettings = ({
 type CarbonStationTableProps = Readonly<{
   currentStnId: string;
   stations: StationItem[];
+  onAddFirstStation: () => void;
   onBatchDelete: (stationIds: string[]) => void;
   onDuplicateStations: (sources: StationItem[], target: StationItem, position: 'before' | 'after') => void;
   onSetStationType: (station: StationItem, type: StationType) => void;
@@ -1726,6 +1729,7 @@ const tableBatchTranslateWithId = (
 const CarbonStationTable = ({
   currentStnId,
   stations,
+  onAddFirstStation,
   onBatchDelete,
   onDuplicateStations,
   onEdit,
@@ -1918,8 +1922,11 @@ const CarbonStationTable = ({
           {stations.length === 0 ? (
             <Stack gap={5} className="carbon-station-empty">
               <p className="cds--type-body-compact-01">
-                暂无站点。使用顶栏的“添加站点”添加第一个站点。
+                暂无站点。使用以下按钮添加第一个站点
               </p>
+              <Button kind="tertiary" size="sm" onClick={onAddFirstStation}>
+                添加第一个站点
+              </Button>
             </Stack>
           ) : null}
         </TableContainer>
@@ -3501,6 +3508,7 @@ const StationTableHost = () => {
       <MemoizedCarbonStationTable
         currentStnId={currentStnId}
         stations={stations}
+        onAddFirstStation={() => insertStationRow('end')}
         onBatchDelete={handleBatchDelete}
         onDuplicateStations={duplicateStationRows}
         onSetStationType={setStationType}
@@ -3894,6 +3902,22 @@ const AppShell = ({ themeMode, onToggleTheme }: AppCarbonProps) => {
         dispatch(restoreGeneratorState(persisted.state));
         dispatch(UndoActionCreators.clearHistory());
       });
+    }
+
+    const debugCase = getDebugCase();
+
+    if (debugCase === 'workspace-invalid') {
+      const raw = JSON.stringify({ version: 1, state: { stnList: [{ id: 'broken' }] } });
+      const invalid = parsePersistedWorkspace(raw);
+
+      if (invalid.status === 'invalid') {
+        backupPersistedWorkspaceRaw(invalid.raw);
+        setAppDiagnostic({
+          title: '工作区数据无法读取（调试）',
+          message: invalid.reason,
+          rawWorkspace: invalid.raw,
+        });
+      }
     } else if (persisted.status === 'invalid') {
       backupPersistedWorkspaceRaw(persisted.raw);
       setAppDiagnostic({
@@ -4046,7 +4070,11 @@ const AppShell = ({ themeMode, onToggleTheme }: AppCarbonProps) => {
         <span>{appDiagnostic?.message ?? ''}</span>
         <br />
         <span>
-          可下载当前工作区的 JSON 状态文件，附到 GitHub issue 中帮助我们定位问题。
+          可下载当前工作区的 JSON 状态文件，附到{' '}
+          <Link href={githubIssuesUrl} target="_blank" rel="noreferrer">
+            GitHub issue
+          </Link>{' '}
+          中帮助我们定位问题。
         </span>
       </CarbonConfirmDialog>
 

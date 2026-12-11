@@ -48,7 +48,7 @@
   - 顶栏出现标题「南京地铁屏蔽门吊板生成器」，桌面显示 Beta 角标；撤销 / 重做按钮初始为禁用态。
   - 桌面：左栏三张 Tab（站点列表 / 线路参数 / 显示与导出）+ 右栏三张预览卡；页面本身不出现整页纵向滚动条。
   - 移动：单栏四张 Tab（站点列表 / 线路参数 / 显示与导出 / 预览），无右栏。
-  - 站点表为空态，文案为「暂无站点。使用顶栏的“添加站点”添加第一个站点。」；同时第 1 步 Tab 行右侧存在「添加站点」按钮。
+  - 站点表为空态，文案为「暂无站点。使用以下按钮添加第一个站点」；下方存在空心「添加第一个站点」按钮，点击后新增一行空站点；第 1 步 Tab 行右侧仍存在「添加站点」入口。
   - 控制台无 `error`；字体检测遗留的 `[font-signature]` 日志属正常信息，不计为失败。
 - **失败时重点排查**：`index.html`、`src/mainCarbon.tsx`、`src/AppCarbon.tsx`（`AppShell`、`WorkspaceTabs`）、`src/styles/carbon-app.css`（`.carbon-tabs-shell`、`.carbon-columns`）。
 
@@ -98,6 +98,7 @@
   - 弹出「工作区数据无法读取」，正文说明原因。
   - 原始内容被备份到 `njmetro-railmap-invalid-workspace-v1`。
   - 点击「下载当前状态」得到 JSON，包含 `reason`、`rawWorkspace` 和当前 `currentState`。
+  - 正文中的「GitHub issue」是可点击链接，指向仓库 issues 页面。
 - **失败时重点排查**：`src/features/workspacePersistence.ts`、`src/AppCarbon.tsx`（恢复 effect、诊断弹层、`downloadDiagnostic`）。
 
 ---
@@ -974,3 +975,16 @@ C3、D4、E3、F6、F9、N2、N3。
 - `index.html` 静态声明浅色首帧；深色偏好下允许一次浅色首帧，判定见 A2。
 - 站点编辑弹层没有「取消」语义，关闭即提交（J3 已写明；如产品口径变更需先改实现）。
 - 空态文案提到「顶栏」的添加站点入口，实际入口位于第 1 步 Tab 行右侧；文案与位置不一致时记录为文案问题，不判为功能失败。
+
+
+### 19.3 仅开发环境的调试 URL
+
+以下参数仅在 `import.meta.env.DEV` 下生效，用于验收诊断路径：
+
+| URL | 用途 |
+|---|---|
+| `/?debug=workspace-invalid` | 模拟损坏的工作区数据，触发 P1.3 诊断弹层与下载 |
+| `/?debug=svg-missing-target` | 在 RouteBadge 注入一个缺失 target，触发 P2.6 诊断弹层 |
+| `/?debug=svg-cycle` | 在 RouteBadge 注入一个双节点依赖环，触发 P2.9 诊断弹层 |
+
+正常验收不得带 `debug` 参数。调试锚点不会进入生产行为。

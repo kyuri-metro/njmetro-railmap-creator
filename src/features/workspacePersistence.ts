@@ -91,17 +91,7 @@ const isGeneratorState = (value: unknown): value is GeneratorState => {
   );
 };
 
-export const readPersistedWorkspace = (): PersistedWorkspaceReadResult => {
-  if (typeof window === 'undefined') {
-    return { status: 'empty' };
-  }
-
-  const raw = window.localStorage.getItem(WORKSPACE_KEY);
-
-  if (!raw) {
-    return { status: 'empty' };
-  }
-
+export const parsePersistedWorkspace = (raw: string): PersistedWorkspaceReadResult => {
   try {
     const parsed = JSON.parse(raw) as Partial<StoredWorkspace>;
 
@@ -132,6 +122,20 @@ export const readPersistedWorkspace = (): PersistedWorkspaceReadResult => {
   } catch {
     return { status: 'invalid', raw, reason: '工作区 JSON 无法解析。' };
   }
+};
+
+export const readPersistedWorkspace = (): PersistedWorkspaceReadResult => {
+  if (typeof window === 'undefined') {
+    return { status: 'empty' };
+  }
+
+  const raw = window.localStorage.getItem(WORKSPACE_KEY);
+
+  if (!raw) {
+    return { status: 'empty' };
+  }
+
+  return parsePersistedWorkspace(raw);
 };
 
 export const backupPersistedWorkspaceRaw = (raw: string) => {

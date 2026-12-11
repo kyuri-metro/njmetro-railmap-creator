@@ -25,6 +25,7 @@ import {
 } from '../throughRunning';
 import { LineIdBadge } from './LineIdBadge';
 import { useSvgPositioner } from './svgPositioning';
+import { getDebugCase } from '../debugCases';
 
 type RouteBadgeProps = Readonly<{
   data: GeneratorState;
@@ -566,6 +567,7 @@ export function RouteBadge({ data }: RouteBadgeProps) {
   } = data;
   const { route: width, height } = getBadgeCanvasSizes(trainType);
   const { anchor } = useSvgPositioner(width, height, data);
+  const debugCase = getDebugCase();
   const transferIconSymbolId = useId().replaceAll(':', '');
   const currentIndex = stnList.findIndex((station) => station.id === currentStnId);
   const safeCurrentIndex = currentIndex === -1 ? 0 : currentIndex;
@@ -624,6 +626,21 @@ export function RouteBadge({ data }: RouteBadgeProps) {
         </symbol>
       </defs>
 
+      {debugCase === 'svg-missing-target' ? (
+        anchor('debug-missing-target', <rect width="1" height="1" fill="transparent" />, {
+          left: { to: 'debug-target-that-does-not-exist', edge: 'left', gap: 0 },
+        })
+      ) : null}
+      {debugCase === 'svg-cycle' ? (
+        <>
+          {anchor('debug-cycle-a', <rect width="1" height="1" fill="transparent" />, {
+            left: { to: 'debug-cycle-b', edge: 'left', gap: 0 },
+          })}
+          {anchor('debug-cycle-b', <rect width="1" height="1" fill="transparent" />, {
+            left: { to: 'debug-cycle-a', edge: 'left', gap: 0 },
+          })}
+        </>
+      ) : null}
       <rect x="0" y="0" width={width} height={height} fill="#ffffff" />
       <rect x="0" y="642.5" width={width} height="157.5" fill={idColor} />
 
