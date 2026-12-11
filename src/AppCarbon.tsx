@@ -183,7 +183,7 @@ import { getNjmetroLineBackgroundColor, getNjmetroLineForegroundColor } from './
 import { normalizeTransferLines } from './normalizeTransfer';
 import { OVERLAY_IDS } from './overlay/overlayIds';
 import { serializeRailmapYaml } from './stationListYaml';
-import { TRAIN_TYPE_OPTIONS } from './trainTypeLayout';
+import { TRAIN_TYPE_OPTIONS } from './badge/common/canvas';
 import { SketchPicker } from 'react-color';
 import {
   FloatingPortal,
@@ -4229,5 +4229,6 @@ export default function AppCarbon(props: AppCarbonProps) {
     </GeneratorDraftsProvider>
   );
 }
+
 
 

@@ -1,7 +1,7 @@
 import YAML from 'yaml';
 import type { GeneratorState, StationItem, StationType, TrainDirection, TransferLine } from './features/generatorSlice';
 import { DEFAULT_THROUGH_ICON_HEIGHT } from './routeBadgeLayout';
-import { DEFAULT_TRAIN_TYPE, isTrainType, type TrainType } from './trainTypeLayout';
+import { DEFAULT_TRAIN_TYPE, isTrainType, type TrainType } from './badge/common/canvas';
 import { normalizeThroughRunning, type ThroughRunningConfig } from './throughRunning';
 
 const STATION_TYPES = new Set<StationType>(['none', 'railway', 'airport']);
@@ -647,3 +647,4 @@ export const parseRailmapYaml = (text: string, fallbacks: GeneratorState): Parse
     data: payload,
   };
 };
+

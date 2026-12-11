@@ -7,7 +7,7 @@ vi.mock('./measureBadgeText', () => ({
   measureDirectionToLabelWidth: vi.fn(() => 120),
 }));
 
-vi.mock('./lineIdBadgeMetrics', () => ({
+vi.mock('./badge/common/lineId', () => ({
   getLineIdBadgeWidth: vi.fn(() => 280),
 }));
 
@@ -15,13 +15,13 @@ vi.mock('./directionCondenseDebug', () => ({
   logDirectionCondenseSnapshot: vi.fn(),
 }));
 
-import { getLineIdBadgeWidth } from './lineIdBadgeMetrics';
+import { getLineIdBadgeWidth } from './badge/common/lineId';
 import { resolveDirectionCondense } from './directionBadgeCondense';
 import {
   measureDirectionStationEnWidth,
   measureDirectionStationZhWidth,
 } from './measureBadgeText';
-import { getBadgeCanvasSizes } from './trainTypeLayout';
+import { getBadgeCanvasSizes } from './badge/common/canvas';
 
 const aDirectionCanvasWidth = getBadgeCanvasSizes('a').direction;
 
@@ -103,3 +103,4 @@ describe('resolveDirectionCondense', () => {
     expect(result.tiers.toZh).toBe(0);
   });
 });
+

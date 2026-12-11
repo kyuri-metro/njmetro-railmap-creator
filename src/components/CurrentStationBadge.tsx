@@ -1,8 +1,8 @@
 import type { CSSProperties } from 'react';
 import { getCurrentStationBadgeEnCondense, getCurrentStationBadgeZhCondense } from '../badgeTextCondense';
 import type { GeneratorState } from '../features/generatorSlice';
-import { sansLatinFontStack, sansZhFontStack } from '../fontStacks';
-import { getBadgeCanvasSizes } from '../trainTypeLayout';
+import { sansLatinFontStack, sansZhFontStack } from '../badge/common/fonts';
+import { getBadgeCanvasSizes } from '../badge/common/canvas';
 
 type CurrentStationBadgeProps = Readonly<{
   data: GeneratorState;
@@ -63,4 +63,5 @@ export function CurrentStationBadge({ data }: CurrentStationBadgeProps) {
     </svg>
   );
 }
+
 

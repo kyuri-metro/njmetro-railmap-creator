@@ -3,11 +3,8 @@ import { getBuiltinOpenedStationsByLineId } from '../builtinOpenedLineStations';
 import { normalizeTransferLines } from '../normalizeTransfer';
 import { getNjmetroLineBackgroundColor, getNjmetroLineForegroundColor } from '../njmetroLinePalette';
 import { DEFAULT_THROUGH_ICON_HEIGHT } from '../routeBadgeLayout';
-import {
-  adjustTotalLengthForTrainTypeChange,
-  DEFAULT_TRAIN_TYPE,
-  type TrainType,
-} from '../trainTypeLayout';
+import { DEFAULT_TRAIN_TYPE, type TrainType } from '../badge/common/canvas';
+import { adjustTotalLengthForTrainTypeChange } from './trainType';
 import {
   normalizeThroughRunning,
   remapThroughRunningAfterStationDelete,
@@ -289,3 +286,5 @@ export const {
   patchStationName,
 } = generatorSlice.actions;
 export default generatorSlice.reducer;
+
+

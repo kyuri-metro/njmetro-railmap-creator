@@ -1,7 +1,7 @@
 import { normalizeTransferLines } from '../normalizeTransfer';
 import { normalizeThroughRunning } from '../throughRunning';
 import { getDefaultGeneratorState, type GeneratorState, type StationItem, type TransferLine } from './generatorSlice';
-import { TRAIN_TYPE_OPTIONS } from '../trainTypeLayout';
+import { TRAIN_TYPE_OPTIONS } from '../badge/common/canvas';
 
 const WORKSPACE_KEY = 'njmetro-railmap-current-workspace-v1';
 const WORKSPACE_BACKUP_KEY = 'njmetro-railmap-invalid-workspace-v1';
@@ -158,4 +158,5 @@ export const writePersistedWorkspace = (state: GeneratorState) => {
     // 自动保存失败不应阻断当前编辑。
   }
 };
+
 

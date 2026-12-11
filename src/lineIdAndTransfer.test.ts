@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getLineIdBadgeWidth, resolveLineNumber } from './lineIdBadgeMetrics';
+import { getLineIdBadgeWidth, resolveLineNumber } from './badge/common/lineId';
 import { normalizeTransferLine, normalizeTransferLines } from './normalizeTransfer';
 import { getRouteZhNameCondense } from './badgeTextCondense';
 
@@ -52,3 +52,4 @@ describe('getRouteZhNameCondense', () => {
     expect(getRouteZhNameCondense('一二三四五六七八九十ABCD').transform).toBe('scale(0.5, 1)');
   });
 });
+

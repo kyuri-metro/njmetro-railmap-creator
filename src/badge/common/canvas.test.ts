@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
-  adjustTotalLengthForTrainTypeChange,
   getBadgeCanvasSizes,
   isTrainType,
-} from './trainTypeLayout';
+} from './canvas';
+import { adjustTotalLengthForTrainTypeChange } from '../../features/trainType';
 
 describe('trainTypeLayout', () => {
   it('exposes canvas widths per train type', () => {
@@ -44,11 +44,15 @@ describe('trainTypeLayout', () => {
   });
 
   it('feeds A-type layout reference canvases', async () => {
-    const { directionBadgeCanvas } = await import('./directionBadgeLayout');
-    const { routeBadgeCanvas } = await import('./routeBadgeLayout');
+    const { directionBadgeCanvas } = await import('../../directionBadgeLayout');
+    const { routeBadgeCanvas } = await import('../../routeBadgeLayout');
     const a = getBadgeCanvasSizes('a');
 
     expect(directionBadgeCanvas).toEqual({ width: a.direction, height: a.height });
     expect(routeBadgeCanvas).toEqual({ width: a.route, height: a.height });
   });
 });
+
+
+
+

@@ -3,7 +3,7 @@ import { resolveJianbanLineBackgroundColor, resolveJianbanLineForegroundColor } 
 import { lookupLineTrainType } from '../njmetroLineTrainTypes';
 import { normalizeTransferLines } from '../normalizeTransfer';
 import type { RailmapYamlImport } from '../stationListYaml';
-import { adjustTotalLengthForTrainTypeChange } from '../trainTypeLayout';
+import { adjustTotalLengthForTrainTypeChange } from './trainType';
 import type { GeneratorState } from './generatorSlice';
 
 export const railmapImportToGeneratorState = (
@@ -65,3 +65,5 @@ export const builtinLineToGeneratorState = (
     throughRunning: null,
   };
 };
+
+

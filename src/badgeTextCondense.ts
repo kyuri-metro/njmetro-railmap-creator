@@ -1,7 +1,6 @@
-export type BadgeTextCondenseConfig = {
-  letterSpacing: number | undefined;
-  transform: string | undefined;
-};
+import { scaleTransform, type BadgeTextCondenseConfig } from './badge/common/text';
+
+export type { BadgeTextCondenseConfig } from './badge/common/text';
 
 export type DirectionLineKey = 'toZh' | 'toEn' | 'nextZh' | 'nextEn';
 export type DirectionCondenseState = Record<DirectionLineKey, number>;
@@ -10,8 +9,6 @@ export type DirectionCondenseMove =
   | { type: 'pair'; section: 'to' | 'next' };
 
 type DirectionLang = 'zh' | 'en';
-
-const scaleTransform = (scaleX: number): string => `scale(${scaleX}, 1)`;
 
 const directionZhTierParams = [
   { letterSpacing: undefined as number | undefined, scaleX: 1 },
@@ -119,3 +116,5 @@ export const getRouteZhNameCondense = (name: string): BadgeTextCondenseConfig =>
 
   return { letterSpacing: 4, transform: undefined };
 };
+
+

@@ -1,5 +1,5 @@
 import { directionBadgeLabelText, directionBadgeStationNameText } from './directionBadgeLayout';
-import { sansLatinFontStack, sansZhFontStack } from './fontStacks';
+import { sansLatinFontStack, sansZhFontStack } from './badge/common/fonts';
 
 let measureSvgRoot: SVGSVGElement | null = null;
 
@@ -132,3 +132,4 @@ export const measureDirectionStationZhWidth = (text: string, letterSpacing: numb
 
 export const measureDirectionStationEnWidth = (text: string, letterSpacing: number, scaleX: number) =>
   measureBadgeTextWidth(text.toUpperCase(), sansLatinFontStack, directionStationEnFontSize, letterSpacing, scaleX);
+

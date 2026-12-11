@@ -1,8 +1,8 @@
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement } from 'react';
 import { getRouteZhNameCondense, type BadgeTextCondenseConfig } from '../badgeTextCondense';
 import type { GeneratorState, StationItem, TransferLine } from '../features/generatorSlice';
-import { njmetroDingsFontStack, sansLatinFontStack, sansZhFontStack } from '../fontStacks';
-import { getLineIdBadgeWidth } from '../lineIdBadgeMetrics';
+import { njmetroDingsFontStack, sansLatinFontStack, sansZhFontStack } from '../badge/common/fonts';
+import { getLineIdBadgeWidth } from '../badge/common/lineId';
 import { measureBadgeTextWidth } from '../measureBadgeText';
 import {
   routeBadgeCurrentCard,
@@ -16,7 +16,7 @@ import {
   routeBadgeTransferLineId,
   routeBadgeThroughRunning,
 } from '../routeBadgeLayout';
-import { getBadgeCanvasSizes } from '../trainTypeLayout';
+import { getBadgeCanvasSizes } from '../badge/common/canvas';
 import {
   buildSegmentEndBlocks,
   formatThroughRunningNotice,
@@ -819,3 +819,4 @@ export function RouteBadge({ data }: RouteBadgeProps) {
     </svg>,
   );
 }
+

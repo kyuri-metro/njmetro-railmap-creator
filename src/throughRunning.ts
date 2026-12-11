@@ -1,4 +1,4 @@
-import { resolveLineNumber } from './lineIdBadgeMetrics';
+import { resolveLineNumber } from './badge/common/lineId';
 import type { StationItem, TrainDirection } from './features/generatorSlice';
 
 export type ThroughRunningSegment = {
@@ -351,3 +351,4 @@ export const remapThroughRunningAfterStationDelete = (
     stationsAfterDelete,
   );
 };
+

@@ -23,7 +23,7 @@ import generatorReducer, {
   type StationItem,
 } from './generatorSlice';
 
-import { getBadgeCanvasSizes } from '../trainTypeLayout';
+import { getBadgeCanvasSizes } from '../badge/common/canvas';
 
 const station = (partial: Partial<StationItem> & Pick<StationItem, 'id' | 'chName'>): StationItem => ({
   enName: partial.enName ?? partial.chName,
@@ -195,3 +195,4 @@ describe('generatorSlice', () => {
     expect(state.stnList[0].chName).toBe(target.chName);
   });
 });
+

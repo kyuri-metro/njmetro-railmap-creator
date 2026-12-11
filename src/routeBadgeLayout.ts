@@ -1,4 +1,4 @@
-import { getBadgeCanvasSizes } from './trainTypeLayout';
+import { getBadgeCanvasSizes } from './badge/common/canvas';
 
 const aTypeBadgeCanvas = getBadgeCanvasSizes('a');
 
@@ -88,4 +88,5 @@ export const routeBadgeThroughRunning = {
 } as const;
 
 export const DEFAULT_THROUGH_ICON_HEIGHT = Math.abs(routeBadgeThroughRunning.markerCenterYOffset);
+
 

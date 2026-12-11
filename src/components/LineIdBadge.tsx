@@ -1,8 +1,8 @@
 import { generateLineIdBlockSvg, getLineIdBlockWidth } from '@kyuri-metro/njmetro-line-id-block-svg-generator';
-import { lineIdFontStack } from '../fontStacks';
-import { resolveLineNumber } from '../lineIdBadgeMetrics';
+import { lineIdFontStack } from '../badge/common/fonts';
+import { resolveLineNumber } from '../badge/common/lineId';
 
-export { getLineIdBadgeWidth } from '../lineIdBadgeMetrics';
+export { getLineIdBadgeWidth } from '../badge/common/lineId';
 
 type LineIdBadgeProps = Readonly<{
   lineId: string;
@@ -41,3 +41,4 @@ export function LineIdBadge({ lineId, color, textColor = '#ffffff', height }: Li
     <image href={imageHref} width={logicalWidth} height={baseHeight} transform={`scale(${scale})`} />
   );
 }
+

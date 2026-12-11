@@ -1,5 +1,5 @@
-import { getLineIdBadgeWidth } from './lineIdBadgeMetrics';
-import { getBadgeCanvasSizes } from './trainTypeLayout';
+import { getLineIdBadgeWidth } from './badge/common/lineId';
+import { getBadgeCanvasSizes } from './badge/common/canvas';
 
 const aTypeBadgeCanvas = getBadgeCanvasSizes('a');
 
@@ -162,3 +162,4 @@ export const getDirectionSectionMaxTotalWidthForLineId = (
 
   return getDirectionSectionMaxTotalWidth(direction, lineBadgeWidth, canvasWidth);
 };
+

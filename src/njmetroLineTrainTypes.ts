@@ -1,4 +1,4 @@
-import type { TrainType } from './trainTypeLayout';
+import type { TrainType } from './badge/common/canvas';
 
 /**
  * 南京地铁线号到车型。来源：https://zh.wikipedia.org/wiki/南京地铁
@@ -58,3 +58,4 @@ export const lookupLineTrainType = (lineIdRaw: string): LineTrainTypeLookup => {
 
   return { kind: 'known', trainType };
 };
+

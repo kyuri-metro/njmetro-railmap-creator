@@ -16,7 +16,7 @@ import {
   getDirectionSectionMaxTotalWidthForLineId,
   type DirectionLayoutConstraintSnapshot,
 } from './directionBadgeLayout';
-import { getLineIdBadgeWidth } from './lineIdBadgeMetrics';
+import { getLineIdBadgeWidth } from './badge/common/lineId';
 import {
   measureDirectionNextLabelWidth,
   measureDirectionStationEnWidth,
@@ -293,3 +293,4 @@ export const resolveDirectionCondense = (params: ResolveDirectionCondenseParams)
 
   return { tiers };
 };
+

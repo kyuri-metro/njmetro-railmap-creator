@@ -53,15 +53,3 @@ export const isTrainType = (raw: unknown): raw is TrainType =>
 export const getBadgeCanvasSizes = (trainType: TrainType = DEFAULT_TRAIN_TYPE): BadgeCanvasSizes =>
   BADGE_CANVAS_BY_TRAIN_TYPE[trainType];
 
-export const adjustTotalLengthForTrainTypeChange = (
-  previousType: TrainType,
-  nextType: TrainType,
-  totalLength: number,
-): number => {
-  if (previousType === nextType) {
-    return Math.max(0, Math.trunc(totalLength));
-  }
-
-  const delta = getBadgeCanvasSizes(nextType).route - getBadgeCanvasSizes(previousType).route;
-  return Math.max(0, Math.trunc(totalLength) + delta);
-};

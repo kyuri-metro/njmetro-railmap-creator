@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { getEmptyGeneratorState } from './generatorSlice';
 import { builtinLineToGeneratorState } from './generatorImport';
-import { getBadgeCanvasSizes } from '../trainTypeLayout';
+import { getBadgeCanvasSizes } from '../badge/common/canvas';
 
 describe('builtinLineToGeneratorState train type', () => {
   it('applies known train type and adjusts totalLength', () => {
@@ -41,3 +41,4 @@ describe('builtinLineToGeneratorState train type', () => {
     expect(next.lineId).toBe('16');
   });
 });
+

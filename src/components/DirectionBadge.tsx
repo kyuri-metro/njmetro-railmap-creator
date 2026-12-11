@@ -15,8 +15,8 @@ import {
   type DirectionBadgeStackedTextLayout,
 } from '../directionBadgeLayout';
 import type { GeneratorState } from '../features/generatorSlice';
-import { sansLatinFontStack, sansZhFontStack } from '../fontStacks';
-import { getBadgeCanvasSizes } from '../trainTypeLayout';
+import { sansLatinFontStack, sansZhFontStack } from '../badge/common/fonts';
+import { getBadgeCanvasSizes } from '../badge/common/canvas';
 import {
   formatThroughRunningNotice,
   resolveSegmentIndexForNextStation,
@@ -423,3 +423,4 @@ export function DirectionBadge({ data }: DirectionBadgeProps) {
     </svg>,
   );
 }
+
