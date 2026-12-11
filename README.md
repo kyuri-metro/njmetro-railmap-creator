@@ -16,7 +16,9 @@
 - GitHub 仓库：https://github.com/kyuri-metro/njmetro-railmap-creator
 - GitHub Issues：https://github.com/kyuri-metro/njmetro-railmap-creator/issues
 - 更多工具：https://umamichi.moe/tools/
-- 仓库文档：参见 [docs/](docs/)`n- [UI 验收清单](docs/carbon-ui-acceptance-checklist.md)`n- [AI 生成的调研与历史文档](docs/vibe-outputs/)
+- 仓库文档：[docs/](docs/)
+- [UI 验收清单](docs/vibe-outputs/carbon-ui-acceptance-checklist.md)
+- [AI 生成的调研与历史文档](docs/vibe-outputs/)
 
 ## 反馈
 

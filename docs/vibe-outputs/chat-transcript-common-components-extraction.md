@@ -40,7 +40,7 @@
 
 ### 第一优先级：叠层基础设施（最值得先抽）
 
-这是 CHANGELOG 和 `docs/chat-transcript-undo-autosave-overlay.md` 里反复打磨过的一套，**与业务无关、API 稳定、跨站复用价值最高**。
+这是 CHANGELOG 和 `docs/vibe-outputs/chat-transcript-undo-autosave-overlay.md` 里反复打磨过的一套，**与业务无关、API 稳定、跨站复用价值最高**。
 
 | 模块 | 路径 | 说明 |
 |------|------|------|

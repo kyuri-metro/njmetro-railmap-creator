@@ -214,7 +214,7 @@
 - 结果区 SVG 大图预览：拖动「缩放」滑块时围绕当前视口**水平中心**缩放，避免画面横向跳动。
 - 依赖 npm 包 [`@umamichi-ui/common-components`](https://www.npmjs.com/package/@umamichi-ui/common-components) ^0.1.0（叠层栈、History 同步、对话框壳、`FloatingMenu`、`MobileActionSheet` 等）。
 - 叠层栈与浏览器后退键同步：在叠层打开时按后退可关闭最上层，而非直接离开页面。
-- 聊天记录：`docs/chat-transcript-common-components-extraction.md`、`docs/chat-transcript-overlay-history-back.md`。
+- 聊天记录：`docs/vibe-outputs/chat-transcript-common-components-extraction.md`、`docs/vibe-outputs/chat-transcript-overlay-history-back.md`。
 - 线路号标识块参考资料：`docs/lineid block/` 下 20260523 调整版 Sn 模板与说明（对应 `@kyuri-metro/njmetro-line-id-block-svg-generator@0.2.3`）。
 
 ### Changed
