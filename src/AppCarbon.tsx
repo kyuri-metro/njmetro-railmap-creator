@@ -153,6 +153,7 @@ import {
   readPersistedWorkspace,
   writePersistedWorkspace,
 } from './features/workspacePersistence';
+import { readLegacyAutosave } from './features/legacyAutosave';
 import {
   selectCurrentStationId,
   selectDirection,
@@ -457,6 +458,7 @@ type CarbonTopbarProps = Readonly<{
   onOpenMetroStudioImport: () => void;
   onFillStations: (network: BuiltinStationNetwork, lineId: string) => void;
   onOpenAbout: () => void;
+  onOpenLegacyAutosave: () => void;
   onToggleTheme: () => void;
 }>;
 
@@ -474,6 +476,7 @@ const CarbonTopbar = ({
   onOpenMetroStudioImport,
   onFillStations,
   onOpenAbout,
+  onOpenLegacyAutosave,
   onToggleTheme,
 }: CarbonTopbarProps) => {
   const dispatch = useAppDispatch();
@@ -743,6 +746,13 @@ const CarbonTopbar = ({
                   selected={autoFillNjmetroLineColor}
                   onChange={setAutoFillPreference}
                 />
+                <MenuItem
+                  label="下载旧版自动保存存档"
+                  onClick={() => {
+                    setIsSettingsMenuOpen(false);
+                    onOpenLegacyAutosave();
+                  }}
+                />
               </Menu>
             </div>
             <IconButton label="关于本生成器" kind="ghost" size="sm" align="bottom-end" onClick={onOpenAbout}>
@@ -865,6 +875,17 @@ const CarbonTopbar = ({
             checked={autoFillNjmetroLineColor}
             onChange={(_event, { checked }) => setAutoFillPreference(checked)}
           />
+          <Button
+            className="carbon-mobile-settings__item"
+            kind="tertiary"
+            size="sm"
+            onClick={() => {
+              setIsMobileSettingsPageOpen(false);
+              onOpenLegacyAutosave();
+            }}
+          >
+            下载旧版自动保存存档
+          </Button>
         </div>
       </SidePanel>
     </>
@@ -3798,6 +3819,7 @@ const AppShell = ({ themeMode, onToggleTheme }: AppCarbonProps) => {
   });
   const syncControlDraftsFromGenerator = useGeneratorDraftSync();
   const [isAboutOpen, setIsAboutOpen] = useState(false);
+  const [isLegacyAutosaveOpen, setIsLegacyAutosaveOpen] = useState(false);
   const [appDiagnostic, setAppDiagnostic] = useState<AppDiagnostic | null>(null);
 
   useEffect(() => {
@@ -3977,6 +3999,42 @@ const AppShell = ({ themeMode, onToggleTheme }: AppCarbonProps) => {
 
 
 
+  const legacyAutosave = isLegacyAutosaveOpen ? readLegacyAutosave() : null;
+
+  const downloadLegacyAutosave = async () => {
+    const { entries, settings } = readLegacyAutosave();
+
+    if (entries.length === 0) {
+      return;
+    }
+
+    const { default: JSZip } = await import('jszip');
+    const zip = new JSZip();
+    if (settings) {
+      zip.file('autosave-settings.json', JSON.stringify(settings, null, 2));
+    }
+    entries.forEach((entry) => {
+      const date = new Date(entry.savedAt);
+      const timestamp = Number.isNaN(date.getTime())
+        ? String(entry.savedAt)
+        : date.toISOString().replace(/[:.]/g, '-');
+      const summary = entry.summary
+        .trim()
+        .replace(/[\\/:*?"<>|\s]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 60) || '自动保存';
+      const baseName = timestamp + '_' + summary;
+      zip.file(baseName + '.yaml', entry.yaml);
+      zip.file(
+        baseName + '.json',
+        JSON.stringify({ savedAt: entry.savedAt, summary: entry.summary }, null, 2),
+      );
+    });
+    const blob = await zip.generateAsync({ type: 'blob' });
+    triggerBlobDownload(blob, 'njmetro-legacy-autosave.zip');
+    setIsLegacyAutosaveOpen(false);
+  };
+
   const downloadDiagnostic = () => {
     if (!appDiagnostic) {
       return;
@@ -4026,6 +4084,7 @@ const AppShell = ({ themeMode, onToggleTheme }: AppCarbonProps) => {
         onOpenMetroStudioImport={() => setKyuriMetroStudioOpen(true)}
         onFillStations={workspace.requestBuiltinStationOverwrite}
         onOpenAbout={() => setIsAboutOpen(true)}
+        onOpenLegacyAutosave={() => setIsLegacyAutosaveOpen(true)}
         onToggleTheme={onToggleTheme}
       />
 
@@ -4057,6 +4116,33 @@ const AppShell = ({ themeMode, onToggleTheme }: AppCarbonProps) => {
         </Group>
         {!isMobileLayout ? downloadBar : null}
       </div>
+
+      <CarbonConfirmDialog
+        id="legacy-autosave-dialog"
+        open={isLegacyAutosaveOpen}
+        title="旧版自动保存存档"
+        confirmText="下载存档"
+        cancelText="关闭"
+        confirmDisabled={!legacyAutosave || legacyAutosave.entries.length === 0}
+        onCancel={() => setIsLegacyAutosaveOpen(false)}
+        onConfirm={downloadLegacyAutosave}
+      >
+        {legacyAutosave && legacyAutosave.entries.length > 0 ? (
+          <>
+            <span>{'发现 ' + legacyAutosave.entries.length + ' 条旧版自动保存记录。'}</span>
+            <br />
+            <span>
+              {'最新记录：' + new Date(legacyAutosave.entries[0].savedAt).toLocaleString() + '。'}
+            </span>
+            <br />
+            <span>
+              下载后会得到包含 YAML 快照与设置的 ZIP 存档，可在新版中逐个导入。
+            </span>
+          </>
+        ) : (
+          <span>当前设备没有旧版自动保存记录。</span>
+        )}
+      </CarbonConfirmDialog>
 
       <CarbonConfirmDialog
         id={OVERLAY_IDS.diagnostic}
@@ -4205,3 +4291,5 @@ export default function AppCarbon(props: AppCarbonProps) {
     </GeneratorDraftsProvider>
   );
 }
+
+

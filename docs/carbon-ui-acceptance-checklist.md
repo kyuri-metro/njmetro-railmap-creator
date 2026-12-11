@@ -101,6 +101,19 @@
   - 正文中的「GitHub issue」是可点击链接，指向仓库 issues 页面。
 - **失败时重点排查**：`src/features/workspacePersistence.ts`、`src/AppCarbon.tsx`（恢复 effect、诊断弹层、`downloadDiagnostic`）。
 
+### A6 旧版自动保存存档下载
+**验证方式：自动化**
+
+- **前置**：在 DevTools 写入至少一条旧版记录：
+  `localStorage.setItem('njmetro-railmap-autosave-entries', JSON.stringify([{id:'x',savedAt:Date.now(),yaml:'version: 3\nlineId: "3"\n',summary:'3 号线 · 1 站'}]))`
+- **操作**：打开设置菜单（桌面）或移动端设置页，点击「下载旧版自动保存存档」；在浮窗点击「下载存档」。
+- **预期**：
+  - 弹出「旧版自动保存存档」浮窗，显示记录数量与最新时间。
+  - 下载得到 `njmetro-legacy-autosave.zip`。
+  - ZIP 中的文件按 `savedAt` + `summary` 命名，例如 `2026-12-11T07-28-00-000Z_3-号线-1-站.yaml` 与同名 `.json`；另含可选的 `autosave-settings.json`。
+  - 没有旧记录时显示空提示，「下载存档」禁用。
+- **失败时重点排查**：`src/features/legacyAutosave.ts`、`src/AppCarbon.tsx`（设置菜单、`downloadLegacyAutosave`）。
+
 ---
 
 ## 4. Tabs 与步骤导航
@@ -988,3 +1001,4 @@ C3、D4、E3、F6、F9、N2、N3。
 | `/?debug=svg-cycle` | 在 RouteBadge 注入一个双节点依赖环，触发 P2.9 诊断弹层 |
 
 正常验收不得带 `debug` 参数。调试锚点不会进入生产行为。
+
