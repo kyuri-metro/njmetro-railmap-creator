@@ -31,6 +31,15 @@ npm i
 npm run preview
 ```
 
+稍等片刻，最终应该看到类似于
+
+```
+⎔ Starting local server...
+[wrangler:info] Ready on http://127.0.0.1:8787
+```
+
+在浏览器打开该链接即可。
+
 如果提示端口占用，可在 `npm run preview` 后加 `-- --port=(选一个10000以上的数字)`，使用自定义端口号启动。
 
 ## 更多部署
