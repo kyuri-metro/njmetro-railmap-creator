@@ -21,7 +21,7 @@ export function PreviewHintRingOverlay({
   children,
 }: PreviewHintRingOverlayProps) {
   const [tooltipVisible, setTooltipVisible] = useState(false);
-  const hideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hideTimerRef = useRef<number | null>(null);
   const contentId = `${useId().replace(/:/g, '')}-line-id-attribution`;
 
   const clearHideTimer = useCallback(() => {
