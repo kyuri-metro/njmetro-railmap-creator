@@ -33,7 +33,7 @@
     "yaml": "^2.9.0"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "^1.33.1",
+    "@cloudflare/vite-plugin": "^1.72.2",
     "@eslint/js": "^10.0.1",
     "@types/react": "^19.2.2",
     "@types/react-color": "^3.0.13",
